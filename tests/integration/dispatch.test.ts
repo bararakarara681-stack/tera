@@ -48,7 +48,12 @@ test("recovery, stop after delivery, lost lock and duplicate delivery", async ()
 			}),
 		).toBe("LOCK_LOST");
 		expect(externalWrites).toBe(0);
-		expect(await executeTask(id, adapter)).toBe("DONE");
+		expect(
+			await execute(id, adapter, () => new Date(now.getTime() + 2300)),
+		).toBe("DONE");
+		expect(
+			await sql`select lateness_ms::int from task_dry_runs where task_id=${id}`,
+		).toMatchObject([{ lateness_ms: 2300 }]);
 		expect(await executeTask(id, adapter)).toBe("IGNORED");
 		expect(externalWrites).toBe(1);
 		expect(await sql`select status from tasks where id=${id}`).toMatchObject([

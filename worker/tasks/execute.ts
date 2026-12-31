@@ -7,7 +7,7 @@ import type { ActionAdapter, Task } from "./action-adapter";
 import { decide } from "./business";
 export type TaskResult =
 	"SKIPPED" | "STOPPED" | "IGNORED" | "LOCK_LOST" | "DONE" | "NEEDS_HUMAN";
-import { canClaim } from "../scheduler/reservations";
+import { claimSlot } from "../scheduler/reservations";
 async function quarantine(code: string) {
 	await sql.begin(async (tx) => {
 		const rows =
@@ -72,10 +72,10 @@ export async function executeTask(
 			)
 				return "STOPPED";
 			if (!(await owns())) return "LOCK_LOST";
-			if (!(await canClaim(tx, taskId, task.account_code, clock())))
-				return "STOPPED";
+			const slot = await claimSlot(tx, taskId, task.account_code, clock());
+			if (!slot) return "STOPPED";
 			const rows =
-				await tx`insert into task_dry_runs(task_id,status) values(${taskId},'STARTED') on conflict do nothing returning task_id`;
+				await tx`insert into task_dry_runs(task_id,lateness_ms,started_at,status) values(${taskId},${slot.latenessMs},clock_timestamp(),'STARTED') on conflict do nothing returning task_id`;
 			if (!rows.length) return "IGNORED";
 			await tx`insert into audit_logs(account_code,lead_id,event_code,metadata_json) values(${task.account_code},${task.lead_id},'DRY_RUN_STARTED',jsonb_build_object('taskId',${taskId}::uuid))`;
 			return "STARTED";
@@ -116,7 +116,7 @@ export async function executeTask(
 		if (reason === "SESSION_CHALLENGE" || reason === "BLOCKED_BY_PIN")
 			await quarantine(task.account_code);
 		await sql.begin(async (tx) => {
-			await tx`update task_dry_runs set status=${result},finished_at=now(),verification_json=${JSON.stringify({ simulated: true, confirmed: result === "DONE" && reason !== "NO_MESSAGE_BUTTON", reason, sender: decision.status === "PERFORM" ? decision.sender : null })}::jsonb where task_id=${taskId}`;
+			await tx`update task_dry_runs set status=${result},finished_at=clock_timestamp(),verification_json=${JSON.stringify({ simulated: true, confirmed: result === "DONE" && reason !== "NO_MESSAGE_BUTTON", reason, sender: decision.status === "PERFORM" ? decision.sender : null })}::jsonb where task_id=${taskId}`;
 			await tx`insert into audit_logs(account_code,lead_id,level,event_code,metadata_json) values(${task.account_code},${task.lead_id},${result === "NEEDS_HUMAN" ? "WARN" : "INFO"},${`DRY_RUN_${result}`},jsonb_build_object('taskId',${taskId}::uuid))`;
 		});
 		return result;

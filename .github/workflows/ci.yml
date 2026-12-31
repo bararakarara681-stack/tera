@@ -19,6 +19,7 @@ jobs:
           docker compose up -d --wait postgres redis
           npm run db:migrate
           npm run test:integration
+          npm run benchmark
           docker compose --profile app build web worker
       - run: |
           npx playwright install --with-deps chromium

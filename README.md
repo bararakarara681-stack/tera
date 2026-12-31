@@ -4,7 +4,7 @@
 
 Proportio Studio pomaga zespołowi meblarskiemu obsługiwać zapytania o meble na wymiar. Operator przyjmuje lead ręcznie lub z Discorda, sprawdza wycenę, dobiera zdjęcia i zatwierdza konkretną wersję oferty.
 
-**Stan po etapie 4.** Panel zapisuje zatwierdzone zadania w PostgreSQL. Opcjonalny worker symuluje ich wykonanie przez BullMQ i Redis. Aplikacja nie publikuje na Facebooku ani nie wysyła wiadomości do klientów. Wynik `DONE` w symulacji dotyczy wyłącznie próby.
+**Etap 5 w toku.** Panel zapisuje zatwierdzone zadania w PostgreSQL. Opcjonalny worker symuluje ich wykonanie przez BullMQ i Redis. Aplikacja nie publikuje na Facebooku ani nie wysyła wiadomości do klientów. Wynik `DONE` w symulacji dotyczy wyłącznie próby.
 
 | Zadanie | Widok |
 | --- | --- |
@@ -16,6 +16,7 @@ Proportio Studio pomaga zespołowi meblarskiemu obsługiwać zapytania o meble n
 | Wstrzymanie i wznowienie kolejki | `/settings` · administrator |
 
 [Przewodnik operatora](docs/obsluga.md) · [Harmonogram i diagnostyka](docs/symulacja.md) · [API](docs/api.md) · [Kryteria odbioru](docs/odbior.md)
+Pulpit pokazuje medianę i p95 opóźnienia startu oraz czasu wykonania symulacji. Polecenie `npm run benchmark` uruchamia trzy przebiegi offline na osobnej bazie testowej. [Wymagania i interpretacja wyników](docs/symulacja.md#pomiary).
 
 ## Lokalny start od zera
 
@@ -58,7 +59,7 @@ Odbiornik czyta nowe wiadomości z pierwszą kartą. Nie pobiera historii ani p�
 
 ## Przygotowanie oferty
 
-Po aktualizacji kodu zatrzymaj panel i workera. Przy działających usługach PostgreSQL i Redis wykonaj `npm ci` oraz `npm run db:migrate`, a następnie uruchom ponownie oba procesy. Etap 4 wymaga [migracji kont](drizzle/0008_accounts.sql).
+Po aktualizacji kodu zatrzymaj panel i workera. Przy działających usługach PostgreSQL i Redis wykonaj `npm ci` oraz `npm run db:migrate`, a następnie uruchom ponownie oba procesy. Raport wymaga [migracji pomiarów](drizzle/0009_simulation_metrics.sql).
 
 1. W `/portfolio` dodaj realizację. Wgraj zdjęcie JPG, PNG lub WebP do 10 MiB i 40 megapikseli. Wpisz widoczne cechy, np. „zaoblenia, skosy”. Zezwól na publikację tylko dla projektów z odpowiednią zgodą.
 2. W `/leads` otwórz zapytanie do oceny. Jeśli brakuje wyceny klienta, uzupełnij jej granice w PLN. Istniejącej wyceny nie można zastąpić przez ponowne generowanie.

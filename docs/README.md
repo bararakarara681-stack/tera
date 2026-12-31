@@ -2,7 +2,7 @@
 
 **Jak przejść od posta w grupie do sprawdzonej oferty?** System zbiera zapytania z Discorda, wykrywa powtórzenia i przygotowuje treść oraz zdjęcia realizacji. Operator sprawdza propozycję i decyduje o jej zatwierdzeniu. Koszty produkcji pozostają w studiu.
 
-> **Stan po etapie 4.** Lokalnie działają panel, portfolio, akceptacja ofert oraz [symulacja kolejki i harmonogramu](symulacja.md). Konta w panelu to profile symulacji. Rzeczywiste integracje z Discordem i OpenAI wymagają osobnej weryfikacji. Publikacja i wysyłka do klientów pozostają wyłączone.
+> **Etap 5 w toku.** Lokalnie działają panel, portfolio, akceptacja ofert oraz [symulacja kolejki i harmonogramu](symulacja.md). Konta w panelu to profile symulacji. Rzeczywiste integracje z Discordem i OpenAI wymagają osobnej weryfikacji. Publikacja i wysyłka do klientów pozostają wyłączone.
 
 ## Od czego zacząć
 

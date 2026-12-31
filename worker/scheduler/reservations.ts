@@ -64,7 +64,7 @@ export async function schedule(now: Date) {
 	});
 }
 
-export async function canClaim(
+export async function claimSlot(
 	tx: TransactionSql,
 	id: string,
 	code: string,
@@ -73,17 +73,17 @@ export async function canClaim(
 	const [account] = await tx<
 		Account[]
 	>`select * from accounts where code=${code} for update`;
-	if (!account) return false;
+	if (!account) return null;
 	const [row] = await tx<
 		Candidate[]
 	>`${candidates(tx)} and t.id=${id} and t.account_code=${code} and t.scheduled_for<=${now.toISOString()}::timestamptz for update of t`;
-	if (!row) return false;
+	if (!row?.scheduled_for) return null;
 	const slot = plan(
 		{ ...row, reservations: await history(tx) },
 		[account],
 		now,
 	);
-	if (!slot || slot.at > now) return false;
+	if (!slot || slot.at > now) return null;
 	await tx`update tasks set scheduled_for=${now.toISOString()}::timestamptz where id=${id}`;
-	return true;
+	return { latenessMs: now.getTime() - new Date(row.scheduled_for).getTime() };
 }

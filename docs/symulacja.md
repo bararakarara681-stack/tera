@@ -53,3 +53,22 @@ Testy integracyjne i E2E zmieniają ustawienia kont. Uruchamiaj je w odizolowane
 ### Przykład kontroli wyłącznika
 
 Na syntetycznych danych w `/settings` wybierz **Wstrzymaj kolejkę**. Na pulpicie powinno pojawić się ostrzeżenie. W `/logs` wybierz poziom `SECURITY` i sprawdź wpis `KILL_SWITCH_ON`. Po zakończeniu testu wybierz **Wznów kolejkę** i sprawdź `KILL_SWITCH_OFF`. W środowisku współdzielonym najpierw ustal, czy wyłącznik nie był już aktywny z powodu incydentu.
+
+## Pomiary
+
+Po migracji `0009_simulation_metrics.sql` operator i administrator widzą na pulpicie podsumowanie ostatnich 168 godzin według czasu zakończenia. Próby `DONE`, `SKIPPED` i `NEEDS_HUMAN` tworzą wspólną próbkę. Odsetek interwencji to udział `NEEDS_HUMAN` w tej próbce. Próby bez wyniku nadal sprawdzaj w sekcji „Do sprawdzenia”.
+
+| Pomiar | Granice |
+| --- | --- |
+| Opóźnienie startu | Od ostatniego zaplanowanego terminu do zgłoszenia gotowości do wykonania po inspekcji. Worker zapisuje różnicę w `lateness_ms` przed zastąpieniem terminu czasem używanym do kontroli limitów. |
+| Czas wykonania | Od zapisu `STARTED` do zapisu wyniku według zegara PostgreSQL. Obejmuje sprawdzenie blokad i obsługę wyniku. |
+
+Percentyle wyznacza PostgreSQL przez `percentile_disc`. Przykładowo p95 równe 120 ms oznacza, że co najmniej 95% prób zajęło najwyżej 120 ms. Puste pomiary opóźnienia sprzed migracji są pomijane. Wartość zero oznacza start w terminie.
+
+### Benchmark offline
+
+Uruchom `npm run benchmark` po instalacji zależności i uruchomieniu testowego PostgreSQL z pgvector. Użytkownik z `DATABASE_URL` musi mieć prawo tworzenia baz i instalowania rozszerzeń z migracji. Użyj lokalnej instancji z Compose. Skrypt zakłada losową bazę `bench_…`, sprawdza jej nazwę przed załadowaniem danych i usuwa ją przy zakończeniu. Po wymuszonym przerwaniu procesu sprawdź, czy baza testowa pozostała na serwerze.
+
+Każdy z trzech przebiegów używa tego samego czasu kwalifikacji i 100 wariantów jednego syntetycznego alertu z różnymi identyfikatorami. Każdy alert trafia do systemu dwukrotnie. Skrypt wymaga dokładnie 100 leadów i 100 klasyfikacji. Dla każdego leada dobiera dwa różne projekty z 1000 wpisów zdjęć, sprawdza szkic `BIZ_DM` i wymaga odrzucenia próby dodania kosztu wewnętrznego.
+
+Każdy wiersz JSON zawiera liczebność, p50 i p95 w milisekundach dla przyjęcia z klasyfikacją (`intakeMs`), ponownej dostawy (`replayMs`) oraz lokalnego przygotowania i walidacji szkicu ze zdjęciami (`prepareMs`). Błąd zatrzymuje CI. Czasy są informacyjne. Test wykorzystuje metadane zdjęć i lokalne szablony. Nie mierzy odczytu plików, kosztu dostawcy AI, decyzji człowieka ani publikacji.
