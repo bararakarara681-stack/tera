@@ -24,10 +24,17 @@ services:
       retries: 20
   web: &app
     profiles: [app]
+    volumes: [media:/app/storage]
     build: {context: ., target: web}
     environment: &env
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_TEXT_MODEL: ${LLM_TEXT_MODEL:-}
+      LLM_VISION_MODEL: ${LLM_VISION_MODEL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      STUDIO_PHONE: ${STUDIO_PHONE:-}
+      PORTFOLIO_URL: ${PORTFOLIO_URL:-}
       AUTH_SECRET: ${AUTH_SECRET}
       AUTH_URL: ${AUTH_URL}
     depends_on:
@@ -46,3 +53,4 @@ services:
 volumes:
   database:
   cache:
+  media:

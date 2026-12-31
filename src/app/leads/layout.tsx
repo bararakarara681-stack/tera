@@ -22,6 +22,7 @@ export default async function Panel({ children }: { children: ReactNode }) {
 						</svg>
 						Proportio Studio
 					</Link>
+					<Link href="/portfolio">Portfolio</Link>
 					<form
 						action={async () => {
 							"use server";

@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN --mount=type=secret,id=ca if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; npm ci
 COPY . .
+RUN mkdir -p /app/storage && chown node:node /app/storage
 ENV NEXT_TELEMETRY_DISABLED=1
 FROM base AS worker
 USER node
