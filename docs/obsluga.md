@@ -2,17 +2,17 @@
 
 [Dokumentacja](README.md) / Przewodnik operatora
 
-**Decyzja operatora dotyczy całego zestawu** — adresata, materiałów, wyceny i nadawcy. Jeśli któryś element budzi wątpliwości, zostaw lead do wyjaśnienia. Przycisk zatwierdzenia przekazuje pracę do kolejki. Potwierdzenie publikacji pojawia się osobno w logach.
+**Decyzja operatora dotyczy całego zestawu** — adresata, materiałów, wyceny i nadawcy. Jeśli któryś element budzi wątpliwości, zostaw lead do wyjaśnienia. Zatwierdzenie zapisuje zadania w bazie. Dziennik pokazuje wyniki symulacji. Aplikacja nie wysyła oferty klientowi.
 
 ## Przykład od alertu do decyzji
 
 Klient szuka szafy pod skosem i zabudowy holu. Wymaga zaokrąglonych krawędzi, ale nie podał wymiarów. Bot sygnalizuje, że podobny wpis był już w grupie.
 
 1. W `/leads` odfiltruj `AWAITING_APPROVAL` i otwórz szczegóły. Porównaj oryginalny post z powiązanym zgłoszeniem. Jeżeli studio już obsłużyło to samo zapytanie, wybierz **Pomiń** i zapisz powód.
-2. Jeśli to osobne zlecenie, sprawdź zakres w strefie publikacji. Zdjęcie prostej szafy nie ilustruje obowiązkowych zaokrągleń. Wybierz **Podmień zdjęcie** lub **Przelicz AI**.
+2. Jeśli to osobne zlecenie, sprawdź zakres w strefie publikacji. Zdjęcie prostej szafy nie ilustruje obowiązkowych zaokrągleń. Wybierz inne zdjęcie lub użyj **Wygeneruj ponownie**.
 3. Sprawdź, czy DM wyjaśnia orientacyjny charakter wyceny i proponuje pomiar. W komentarzu publicznym nie może być ceny. Po edycji ponownie sprawdź wynik walidacji.
-4. Po weryfikacji odbiorcy, regulaminu i prawa do kontaktu wybierz **Zatwierdź i uruchom**. Jeśli post zabrania ofert firmowych, obsługa kończy się pominięciem nawet po zatwierdzeniu.
-5. W `/logs` sprawdź wynik komentarza i pole `dmState`. Przy braku przycisku wiadomości zadanie może być zakończone, chociaż klient nie otrzymał DM.
+4. Sprawdź odbiorcę, regulamin i prawo do kontaktu. Jeśli post zabrania ofert, wybierz **Pomiń**. W przeciwnym razie po ocenie materiałów wybierz **Zatwierdź ofertę**. Symulacja korzysta z danych syntetycznych i nie odczytuje aktualnej treści posta.
+5. W `/logs` wybierz identyfikator leada. Jeśli nie widzisz próby, poproś administratora o sprawdzenie terminu i stanu konta w `/accounts`. Zobacz [diagnostykę kolejki](symulacja.md).
 
 ## Jak czytać szczegóły
 
@@ -20,7 +20,6 @@ Klient szuka szafy pod skosem i zabudowy holu. Wymaga zaokrąglonych krawędzi, 
 | --- | --- |
 | Wewnętrzna | Źródło, surowy alert, koszt i jego składniki, pewność kalkulacji, odległość, liczba komentarzy oraz sygnały powtórzenia |
 | Publikacji | Wycenę klienta, zakres prac, wymagania obowiązkowe, wariant komentarza, DM i zdjęcia z oceną oraz uzasadnieniem |
-| Historia zadań | Tożsamość nadawcy, termin, próby, przyczynę zatrzymania i dowody efektu |
 
 Treść strefy wewnętrznej pozostaje w panelu. Ręczna zmiana szkicu podlega [tym samym kontrolom](oferta.md) co tekst modelu.
 
@@ -37,7 +36,9 @@ Treść strefy wewnętrznej pozostaje w panelu. Ręczna zmiana szkicu podlega [t
 
 Wyłącznik globalny wstrzymuje nowe działania. Oddzielnie obowiązują godziny pracy, limity kont i odstęp między działaniami w grupie. Samo upłynięcie czasu nie zastępuje wymaganej zgody.
 
-## Stany leada
+## Docelowe stany leada
+
+W aktualnej wersji po akceptacji lead pozostaje w `QUEUED`. Wyniki prób zapisują się oddzielnie w `task_dry_runs`. Diagram obejmuje także projektowane wykonanie zewnętrzne.
 
 ```mermaid
 flowchart TD

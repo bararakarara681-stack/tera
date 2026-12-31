@@ -2,7 +2,17 @@
 
 [Dokumentacja](README.md) / [Szczegółowy plan realizacji](superpowers/plans/2026-12-31-proportio-studio.md)
 
-Etapy 1 i 2 przeszły lokalne testy z syntetycznymi zdarzeniami, PostgreSQL, Redis i atrapami modeli. Do pełnego odbioru pozostała weryfikacja rzeczywistego zdarzenia Discord Gateway i odpowiedzi skonfigurowanych modeli. Pozostałe etapy wymagają implementacji.
+## Zweryfikowany zakres
+
+Dla wersji `7f7dcbb` lokalnie przeszło 65 testów na danych syntetycznych. Kompilacja Next.js, kontrola typów i lint zakończyły się powodzeniem.
+
+| Zestaw | Wynik | Przykład kontroli |
+| --- | ---: | --- |
+| `npm test` | 44 | [Zmiany czasu i rezerwacje](../tests/planner.test.ts) |
+| `npm run test:integration` | 14 | [Blokada jednego z sześciu profili, cofnięcie zgody, wynik częściowy](../tests/integration/planner.test.ts) |
+| `npm run test:e2e` | 7 | [Zmiana stanu konta i odrzucenie nieaktualnej wersji](../tests/e2e/accounts.spec.ts) |
+
+Osobno sprawdzono kontrakt Camofox 1.20.0 na stronie lokalnej. [Sposób uruchomienia](symulacja.md) opisuje ograniczenia tej próby. Testy profili symulacji nie obejmowały sześciu rzeczywistych sesji. Weryfikacja Discord Gateway, modeli online, publikacji, wiadomości i pilotażu pozostaje otwarta. Poniższe tabele opisują kryteria odbioru docelowego.
 
 ## Co pokazać po każdym etapie
 

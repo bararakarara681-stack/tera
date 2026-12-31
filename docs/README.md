@@ -1,13 +1,15 @@
 # Proportio Studio • obsługa zapytań o meble na wymiar
 
-**Jak przejść od posta w grupie do sprawdzonej oferty?** System zbiera zapytania z Discorda, wykrywa powtórzenia i przygotowuje treść oraz zdjęcia realizacji. Operator widzi, z czego wynika propozycja, i decyduje, czy można ją wysłać. Koszty produkcji pozostają w studiu.
+**Jak przejść od posta w grupie do sprawdzonej oferty?** System zbiera zapytania z Discorda, wykrywa powtórzenia i przygotowuje treść oraz zdjęcia realizacji. Operator sprawdza propozycję i decyduje o jej zatwierdzeniu. Koszty produkcji pozostają w studiu.
 
-> **Status** — etapy 1 i 2 działają lokalnie. [Uruchomienie i testy](../README.md) obejmują panel, przetwarzanie syntetycznych alertów, portfolio i akceptację wersjonowanych ofert. Rzeczywiste integracje z Discordem i OpenAI wymagają potwierdzenia. Pozostałe etapy opisują projekt docelowy.
+> **Stan po etapie 4.** Lokalnie działają panel, portfolio, akceptacja ofert oraz [symulacja kolejki i harmonogramu](symulacja.md). Konta w panelu to profile symulacji. Rzeczywiste integracje z Discordem i OpenAI wymagają osobnej weryfikacji. Publikacja i wysyłka do klientów pozostają wyłączone.
 
 ## Od czego zacząć
 
 | Potrzebuję… | Gdzie zajrzeć |
 | --- | --- |
+| Uruchomić projekt i wykonać testy | [README projektu](../README.md) |
+| Sprawdzić terminy, limity i zatrzymane zadania | [Kolejka i harmonogram](symulacja.md) |
 | Zaplanować kolejność implementacji i integracji | [Plan implementacji](superpowers/plans/2026-12-31-proportio-studio.md) |
 | Ocenić zapytanie, poprawić ofertę lub wyjaśnić status | [Obsługa leada](obsluga.md) |
 | Zrozumieć podział usług, zależności i model danych | [Architektura](architektura.md) · [Decyzje ADR](adr/README.md) |
@@ -24,8 +26,8 @@
 1. **Przyjęcie.** Alert na `#grupa` lub ręczne zgłoszenie w panelu wskazuje post na Facebooku. Jeden adres kanoniczny odpowiada jednemu leadowi.
 2. **Kwalifikacja.** System sprawdza klasę zapytania, lokalizację, wiek posta i ryzyko powtórzenia.
 3. **Przygotowanie.** Model rozpoznaje zakres i braki. System dobiera zdjęcia i sprawdza tekst. Kod wstawia wycenę dla klienta tylko do wiadomości prywatnej (DM).
-4. **Decyzja.** W domyślnym trybie `SEMI_AUTO` operator zatwierdza komplet materiałów. Przed publikacją system sprawdza aktualny post i uprawnienia nadawcy.
-5. **Wykonanie.** System rejestruje wynik każdego działania. Operator może odróżnić potwierdzone wysłanie od sytuacji, w której kontakt był niemożliwy.
+4. **Decyzja.** W domyślnym trybie `SEMI_AUTO` operator zatwierdza komplet materiałów. System zapisuje zaakceptowane zadania ze stanem `QUEUED`.
+5. **Symulacja.** Przy `DRY_RUN=true` worker planuje próby i rejestruje wyniki. Operator sprawdza dziennik, a administrator może wstrzymać kolejkę.
 
 ## Granice wersji 1.0
 

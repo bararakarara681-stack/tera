@@ -2,7 +2,7 @@
 
 [Dokumentacja](README.md) / Projekt techniczny · [Uzasadnienie decyzji](adr/README.md)
 
-Jedno repozytorium TypeScript zawiera dwa procesy. **Web** obsługuje krótkie żądania panelu, a **worker** utrzymuje połączenie z Discordem i wykonuje zadania w tle. Zamknięcie karty panelu nie powinno zatrzymać pracy kolejki.
+Jedno repozytorium TypeScript zawiera dwa procesy. **Web** obsługuje krótkie żądania panelu, a **worker** wykonuje zadania w tle i opcjonalnie łączy się z Discordem. Zamknięcie karty panelu nie powinno zatrzymać pracy kolejki.
 
 ```mermaid
 flowchart LR
@@ -12,8 +12,8 @@ flowchart LR
     W --> R[(Redis 7)]
     K <--> R
     K <--> P
-    K -->|Oczyszczony kontekst| AI[Modele tekstu i obrazu]
-    K --> C[Osobny Camofox dla konta]
+    W -->|Oczyszczony kontekst| AI[Modele tekstu i obrazu]
+    T[Test kontraktu] --> C[Camofox w izolowanym kontenerze]
     W --> S[(Pliki prywatne)]
     K --> S
 ```
@@ -27,9 +27,18 @@ flowchart LR
 | `worker/` | `discord.js`, normalizacja, analiza zakresu, dopasowanie zdjęć, BullMQ, planowanie, wykonanie, dowody i retencja |
 | `storage/` | Wspólny wolumen na przetworzone zdjęcia, zrzuty i zapis przebiegu sesji. Dostęp z panelu podlega autoryzacji. |
 
-PostgreSQL przechowuje stan biznesowy i wyniki. Redis obsługuje kolejkę BullMQ, liczniki i blokady. Po awarii o tym, co faktycznie wykonano, rozstrzygają dane zadania razem z dowodami.
+PostgreSQL przechowuje stan biznesowy i wyniki. Redis obsługuje kolejkę BullMQ, sygnał życia workera i blokady profili. Liczniki operacji wynikają z danych PostgreSQL. Po awarii o tym, co faktycznie wykonano, rozstrzygają dane zadania razem z dowodami.
 
-## Model relacyjny
+## Dane symulacji w etapie 4
+
+1. [Widok `ready_simulations`](../drizzle/0007_business_sequence.sql) sprawdza stan leada, zadania, poprzedniej próby i zależności.
+2. [Planista](../worker/scheduler/planner.ts) wybiera profil i okno lokalne. [Rezerwacje](../worker/scheduler/reservations.ts) zapisują `tasks.account_code` oraz `tasks.scheduled_for` w transakcji. Limit uwzględnia wcześniejsze próby i terminy innych zadań.
+3. [Worker](../worker/tasks/execute.ts) pobiera blokadę Redis dla kodu konta i ponownie sprawdza uprawnienia, termin, limit i wyłącznik. Klucz główny `task_dry_runs.task_id` chroni przed ponownym rozpoczęciem tej samej próby.
+4. [Migracja kont](../drizzle/0008_accounts.sql) definiuje `accounts` i zbiorczy widok `simulation_outcomes`. Zmiana stanu profilu zwiększa `revision`. Dziennik zapisuje `account_code`.
+
+## Docelowy model relacyjny
+
+Poniższy model, kolejność działań i zasady wykonania opisują także przyszłe integracje. Aktualny schemat określają [migracje](../drizzle).
 
 ```mermaid
 erDiagram

@@ -2,9 +2,9 @@
 
 [Dokumentacja](README.md) / Konfiguracja i interwencje
 
-[Instrukcja uruchomienia etapu 1](../README.md) opisuje dostępny plik Compose, migracje i konfigurację. Poniższe wymagania dotyczą także przyszłych etapów, w tym modeli i przeglądarek.
+[Instrukcja uruchomienia projektu](../README.md) opisuje dostępny plik Compose, migracje i konfigurację. Poniższe wymagania dotyczą także przyszłych etapów, w tym modeli i przeglądarek.
 
-## Kolejność uruchamiania
+## Kolejność uruchamiania docelowych usług
 
 1. **Dane.** Przygotuj trwałe wolumeny dla PostgreSQL 16 z pgvector i Redis 7 z hasłem oraz AOF. Sprawdź gotowość bazy, zastosuj migracje i utwórz pierwsze konto administratora. Zweryfikuj zgodność wymiaru wektorów z modelem.
 2. **Panel.** Uruchom `web` za odwrotnym proxy HTTPS. Szkic przewiduje mapowanie panelu tylko na `127.0.0.1:3000`. Sprawdź logowanie i odmowę dostępu do danych bez sesji.
@@ -12,7 +12,7 @@
 4. **Modele.** Skonfiguruj generowanie tekstu, analizę zdjęć i wektory. Sprawdź indeksację jednego zdjęcia z prawem do wykorzystania i kontrolę treści w `dry_run`.
 5. **Przeglądarki.** Najpierw zweryfikuj `camofox-biz`, następnie osobno każdą wymaganą instancję współpracownika. W `/api/health` sprawdź stan zależności oraz aktualność sygnału workera. Sprawdź także działanie alertu po symulowanej awarii.
 
-W środowisku testowym używaj atrap. `dry_run` to sposób testowania bez działań zewnętrznych. `SEMI_AUTO` jest rzeczywistym trybem pracy i po zatwierdzeniu może skutkować publikacją.
+W aktualnej wersji `SEMI_AUTO` wymaga akceptacji operatora. `DRY_RUN=true` włącza [symulację](symulacja.md). Bez tej flagi obsługa BullMQ pozostaje wyłączona. Do testów bez usług zewnętrznych pozostaw puste ustawienia Discorda i modeli.
 
 ## Konfiguracja według odpowiedzialności
 
@@ -36,6 +36,8 @@ Sekrety wstrzykuj z magazynu sekretów lub lokalnego, ignorowanego pliku środow
 - Przy `POST /tabs` ustaw rejestrowanie przebiegu na pierwszej karcie sesji. Odświeżaj widok po każdej zmianie interfejsu. Zamykaj kartę po zakończeniu. Weryfikuj sesję, właściwy profil i wynik każdej operacji w wersjach PL oraz EN.
 
 ## Limity z projektu
+
+Zakresy w tabeli to założenia wdrożeniowe. W panelu obowiązują etapy 0, 1 i 2. Administrator może obniżyć dzienny limit komentarzy lub DM do zera. Bieżące wartości startowe podaje [przewodnik symulacji](symulacja.md). Obsługa reakcji pozostaje w planie.
 
 | Parametr | Etap konta 0–1 | Etap konta 2+ |
 | --- | --- | --- |
