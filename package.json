@@ -1,0 +1,46 @@
+{
+	"name": "proportio-studio",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": "24.x"
+	},
+	"scripts": {
+		"dev:web": "next dev",
+		"dev:worker": "node --env-file-if-exists=.env --import tsx worker/index.ts",
+		"db:migrate": "node --env-file-if-exists=.env --import tsx scripts/migrate.ts",
+		"admin:create": "node --env-file-if-exists=.env --import tsx scripts/create-admin.ts",
+		"test": "vitest run --exclude \"tests/integration/**\" --exclude \"tests/e2e/**\"",
+		"test:integration": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run tests/integration",
+		"test:e2e": "playwright test",
+		"build": "next build --webpack && tsc --noEmit",
+		"start": "next start",
+		"check": "biome lint src worker shared scripts tests && npm test && npm run build",
+		"env:init": "node scripts/init-env.mjs"
+	},
+	"dependencies": {
+		"bcryptjs": "3.0.3",
+		"discord.js": "14.29.0",
+		"drizzle-orm": "0.45.4",
+		"ioredis": "6.2.0",
+		"luxon": "3.7.2",
+		"next": "16.5.3",
+		"next-auth": "5.0.0-beta.32",
+		"postgres": "4.4.0",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"tsx": "4.23.18",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.12",
+		"@playwright/test": "1.66.1",
+		"@types/luxon": "3.7.6",
+		"@types/node": "24.19.5",
+		"@types/react": "19.3.4",
+		"@types/react-dom": "19.3.0",
+		"typescript": "5.9.3",
+		"vitest": "5.1.2"
+	}
+}

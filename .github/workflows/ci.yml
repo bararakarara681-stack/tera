@@ -1,0 +1,30 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: |
+          npm run env:init
+          docker compose config --quiet
+          docker compose up -d --wait postgres redis
+          npm run db:migrate
+          npm run test:integration
+          docker compose --profile app build web worker
+      - run: |
+          npx playwright install --with-deps chromium
+          export E2E_EMAIL=ci@example.test
+          export E2E_PASSWORD=$(openssl rand -hex 24)
+          printf '%s' "$E2E_PASSWORD" | npm run admin:create -- "$E2E_EMAIL"
+          npm start &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://localhost:3000/login >/dev/null
+          npm run test:e2e

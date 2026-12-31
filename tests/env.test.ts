@@ -1,0 +1,20 @@
+import { expect, test } from "vitest";
+import { loadEnv } from "../shared/env";
+const base = {
+	DATABASE_URL: "postgres://localhost/db",
+	REDIS_URL: "redis://localhost",
+};
+test("rejects missing database and redacts invalid secrets", () => {
+	expect(() =>
+		loadEnv("web", { ...base, DATABASE_URL: "private-data" }),
+	).toThrow(/^Invalid configuration: DATABASE_URL, AUTH_SECRET$/);
+	expect(() => loadEnv("worker", { REDIS_URL: base.REDIS_URL })).toThrow(
+		/DATABASE_URL/,
+	);
+});
+test("allows offline worker but rejects incomplete Discord settings", () => {
+	expect(loadEnv("worker", base).DATABASE_URL).toBe(base.DATABASE_URL);
+	expect(() =>
+		loadEnv("worker", { ...base, DISCORD_BOT_TOKEN: "sensitive" }),
+	).toThrow(/DISCORD_CHANNEL_ID/);
+});
