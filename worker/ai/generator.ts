@@ -71,6 +71,37 @@ function similar(a: number[], b: number[]) {
 	return a.reduce((sum, n, i) => sum + n * b[i], 0) / norm >= 0.8;
 }
 
+function normalized(text: string) {
+	return text
+		.normalize("NFKC")
+		.toLowerCase()
+		.replace(/[^\p{L}\p{N}]+/gu, " ")
+		.trim();
+}
+
+function duplicateCheck(recent: string[]) {
+	const history = recent.slice(0, 50);
+	if (history.some((v) => forbidden(v))) throw Error("FINANCIAL_LEAK_BLOCKED");
+	const seen = new Set(history.map(normalized));
+	let vectors: Promise<number[][]> | undefined;
+	return async (text: string) => {
+		if (forbidden(text)) throw Error("FINANCIAL_LEAK_BLOCKED");
+		if (seen.has(normalized(text))) return true;
+		if (!history.length || offlineMode()) return false;
+		vectors ??= Promise.all(history.map((v) => embed(v)));
+		const previous = await vectors;
+		const vector = await embed(text);
+		return previous.some((v) => similar(vector, v));
+	};
+}
+
+export async function assertDistinct(
+	text: string,
+	history: string[],
+): Promise<void> {
+	if (await duplicateCheck(history)(text)) throw Error("SIMILAR_COMMENT");
+}
+
 export async function generateDraft(input: DraftInput): Promise<Draft> {
 	const context = checkedContext(input.context);
 	const { type, existingStudioMentions = false } = input;
@@ -78,16 +109,10 @@ export async function generateDraft(input: DraftInput): Promise<Draft> {
 	const visibleDetail = child ? input.visibleDetail?.trim() : undefined;
 	if (child && (!visibleDetail || visibleDetail.length > 240))
 		throw Error("INVALID_DRAFT");
-	const history = child ? (input.recentComments?.slice(0, 50) ?? []) : [];
-	if (
-		(visibleDetail && forbidden(visibleDetail)) ||
-		history.some((v) => forbidden(v))
-	)
+	const isDuplicate = duplicateCheck(child ? (input.recentComments ?? []) : []);
+	if (visibleDetail && forbidden(visibleDetail))
 		throw Error("FINANCIAL_LEAK_BLOCKED");
 	const offline = offlineMode();
-	const vectors = offline
-		? []
-		: await Promise.all(history.map((v) => embed(v)));
 	for (let attempt = 0; attempt < (child ? 3 : 1); attempt++) {
 		const result = offline
 			? {
@@ -120,11 +145,7 @@ export async function generateDraft(input: DraftInput): Promise<Draft> {
 			/dziękuj/iu.test(draft.text)
 		)
 			throw Error("INVALID_DRAFT");
-		if (history.includes(draft.text)) continue;
-		if (vectors.length) {
-			const vector = await embed(draft.text);
-			if (vectors.some((v) => similar(vector, v))) continue;
-		}
+		if (child && (await isDuplicate(draft.text))) continue;
 		return draft;
 	}
 	throw Error("SIMILAR_COMMENT");

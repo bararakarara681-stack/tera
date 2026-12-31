@@ -33,6 +33,12 @@ export function forbidden(text: string, lead?: LeadInput): boolean {
 		.normalize("NFKC")
 		.replace(/\p{Cf}/gu, "")
 		.toLowerCase();
+	if (
+		/(?:odległoś|odleglos|komentarz(?:e|y|ów)?\s*[:=]?\s*\d|\d\s*komentarz|duplikat|\d\s*(?:km\b|kilometr)|\b(?:pln|eur|usd|złot\p{L}*)\b|[€$])/u.test(
+			normalized,
+		)
+	)
+		return true;
 	const compact = normalized.replace(/[\s.,_'"’–—-]+/g, "");
 	if (
 		/kosztprodukc|pewność|pewnosc|pewnylead|potencjalnylead|marża|marza|składnikikoszt|skladnikikoszt|transport|productioncost|costbreakdown|rawembed|leadtier|distancekm|\d(?:zł|zl|pln|tys)|(?:pln|zł)\d/.test(
@@ -155,7 +161,7 @@ export function draftIssue(
 		)
 			return invalid.error;
 	}
-	if (type === "CHILD_COMMENT" && !text.includes(disclosure))
+	if (type === "CHILD_COMMENT" && !text.startsWith(`${disclosure}.`))
 		return invalid.error;
 	return null;
 }
@@ -197,6 +203,12 @@ export function validateAndResolve(
 	const { type, text } = draft;
 	if (type === "BIZ_DM") {
 		const price = verifiedPrice(lead);
+		if (
+			price &&
+			lead.estimatedPriceMin === lead.productionCostMin &&
+			lead.estimatedPriceMax === lead.productionCostMax
+		)
+			return blocked;
 		if (!price) return { ok: false, error: "INVALID_PRICE" };
 		const resolved = text.replace("{{ESTIMATED_PRICE}}", price);
 		if (resolved.length > 500) return invalid;

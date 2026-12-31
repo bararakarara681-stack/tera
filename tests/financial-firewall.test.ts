@@ -254,3 +254,52 @@ test("bliskość semantyczna od 0,80 wymusza regenerację", async () => {
 	expect(model.jsonModel).toHaveBeenCalledTimes(2);
 	expect(draft.text).toContain("Zwracają uwagę");
 });
+
+test("metadane z alertu w opisie nie są przekazywane do modelu", () => {
+	for (const jobDescriptionClean of [
+		"Odległość 85 km od Radomska",
+		"Komentarze: 3",
+		"4 komentarze",
+		"Grupa: 85 kilometrów od Radomska",
+		"cena 20 złotych",
+		"wycena pięć złotych",
+		"25 EUR",
+		"duplikat",
+		"Pewny lead",
+	]) {
+		expect(() =>
+			buildClientSafeContext({ ...lead, jobDescriptionClean }),
+		).toThrow("FINANCIAL_LEAK_BLOCKED");
+	}
+});
+
+test("koszt produkcji skopiowany do granic ceny również zatrzymuje DM", () => {
+	const input = {
+		...lead,
+		estimatedPriceMin: lead.productionCostMin,
+		estimatedPriceMax: lead.productionCostMax,
+		estimatedPriceRaw: "7 800–11 600 zł",
+	};
+	expect(
+		validateAndResolve({ type: "BIZ_DM", text: dm }, input, settings),
+	).toEqual({ ok: false, error: "FINANCIAL_LEAK_BLOCKED" });
+});
+
+test("współpracownik nie może zaprzeczyć powiązaniu ze studiem", () => {
+	const text =
+		"Nie. Współpracuję z {{STUDIO_MENTION}}? Nie jestem związany ze studiem.";
+	expect(
+		validateAndResolve({ type: "CHILD_COMMENT", text }, lead, settings).ok,
+	).toBe(false);
+});
+
+test("lokalna edycja usuwa wpływ wielkości liter i odstępów przy porównaniu wpisu", async () => {
+	model.offlineMode.mockReturnValue(true);
+	const { assertDistinct } = await import("../worker/ai/generator");
+	await expect(
+		assertDistinct("  Skosy w holu!", ["SKOSY   w holu"]),
+	).rejects.toThrow("SIMILAR_COMMENT");
+	await expect(
+		assertDistinct("Szafa w holu", ["Kuchnia"]),
+	).resolves.toBeUndefined();
+});
