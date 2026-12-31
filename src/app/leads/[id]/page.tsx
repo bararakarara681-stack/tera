@@ -1,4 +1,5 @@
 "use client";
+import OfferEditor from "../OfferEditor";
 import Link from "next/link";
 import { type FormEvent, use, useState } from "react";
 import { Badge, type Lead, localDate, request, useLeadData } from "../common";
@@ -130,6 +131,9 @@ export default function Detail({
 							)}
 						</section>
 					</div>
+					{["AWAITING_APPROVAL", "QUEUED"].includes(lead.status) && (
+						<OfferEditor id={id} onChange={refresh} />
+					)}
 					{["NEW", "AWAITING_APPROVAL"].includes(lead.status) && (
 						<form className="card filters" onSubmit={skip}>
 							<label>

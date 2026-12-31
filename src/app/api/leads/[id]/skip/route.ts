@@ -23,6 +23,7 @@ export function POST(
 			const result =
 				await tx`update leads set status='SKIPPED',decision_reason=${input.data.reason},updated_at=now() where id=${id} and status in ('NEW','AWAITING_APPROVAL') returning id`;
 			if (!result.length) return false;
+			await tx`update tasks set status='SKIPPED' where lead_id=${id} and status='PENDING_APPROVAL'`;
 			await tx`insert into audit_logs(lead_id,user_id,event_code) values(${id},${user.id},'LEAD_SKIPPED')`;
 			return true;
 		});

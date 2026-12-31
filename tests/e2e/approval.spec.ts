@@ -32,7 +32,9 @@ test("dwie sesje • konflikt przy zatwierdzeniu nieaktualnej oferty", async ({
 	const stale = page.waitForResponse((r) => r.url().endsWith("/approve"));
 	await approve.click();
 	expect((await stale).status()).toBe(409);
-	await expect(page.getByRole("alert")).toContainText("Oferta się zmieniła");
+	await expect(page.getByRole("main").getByRole("alert")).toContainText(
+		"Oferta się zmieniła",
+	);
 	await expect(page.getByLabel("Wiadomość prywatna")).toHaveValue(
 		`${text} Zapraszam.`,
 	);

@@ -27,6 +27,7 @@ export type LeadRow = Pick<
 >;
 export const statuses: Record<string, string> = {
 	NEW: "Nowy",
+	QUEUED: "W kolejce",
 	ANALYZING: "W analizie",
 	AWAITING_APPROVAL: "Do oceny",
 	SKIPPED: "Pominięty",
