@@ -1,3 +1,4 @@
+import { modelRates } from "./model-usage";
 import { z } from "zod";
 const base = z.object({
 	DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
@@ -33,6 +34,7 @@ export function loadEnv(
 ): z.infer<typeof worker>;
 export function loadEnv(name: "web", source?: Source): z.infer<typeof web>;
 export function loadEnv(name: "web" | "worker", source: Source = process.env) {
+	modelRates(source.AI_RATES_USD_PER_MILLION);
 	const result = (name === "worker" ? worker : web).safeParse(source);
 	if (!result.success)
 		throw new Error(

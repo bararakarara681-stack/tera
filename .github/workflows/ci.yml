@@ -12,15 +12,19 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - run: |
+          STUDIO_VITEST_REPORT="$RUNNER_TEMP/unit.json" npm run check
+          jq -e '.numPassedTests > 0' "$RUNNER_TEMP/unit.json"
       - run: |
           npm run env:init
           docker compose config --quiet
           docker compose up -d --wait postgres redis
           npm run db:migrate
-          npm run test:integration
+          STUDIO_VITEST_REPORT="$RUNNER_TEMP/integration.json" npm run test:integration
+          jq -e '.numPassedTests > 0' "$RUNNER_TEMP/integration.json"
           npm run benchmark
-          docker compose --profile app build web worker
+          npm run benchmark -- --sql
+          npm run test:restore
       - run: |
           npx playwright install --with-deps chromium
           export E2E_EMAIL=ci@example.test
@@ -28,4 +32,11 @@ jobs:
           printf '%s' "$E2E_PASSWORD" | npm run admin:create -- "$E2E_EMAIL"
           npm start &
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://localhost:3000/login >/dev/null
-          npm run test:e2e
+          PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/e2e.json" npm run test:e2e -- --reporter=list,json
+          jq -e '.stats.expected > 0' "$RUNNER_TEMP/e2e.json"
+      - run: |
+          docker compose --project-name tera --profile app build web worker
+          for service in web worker; do
+            docker tag "tera-$service:latest" "tera-$service:$GITHUB_SHA"
+            docker image inspect "tera-$service:$GITHUB_SHA" --format '{{.Id}}'
+          done

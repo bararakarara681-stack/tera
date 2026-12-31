@@ -1,10 +1,15 @@
+import { countRequest } from "./model-usage";
 import { z } from "zod";
 export function offlineMode() {
 	return !process.env.LLM_API_KEY?.trim();
 }
 
-async function request(path: string, body: unknown) {
+async function request(
+	path: string,
+	body: { model: string; [key: string]: unknown },
+) {
 	if (offlineMode()) throw new Error("MODEL_DISABLED");
+	const record = countRequest(body.model, path === "embeddings");
 	try {
 		const response = await fetch("https://api.openai.com/v1/" + path, {
 			method: "POST",
@@ -18,7 +23,9 @@ async function request(path: string, body: unknown) {
 			cache: "no-store",
 		});
 		if (!response.ok) throw new Error();
-		return await response.json();
+		const data = await response.json();
+		record?.(data?.usage);
+		return data;
 	} catch {
 		throw new Error("MODEL_UNAVAILABLE");
 	}

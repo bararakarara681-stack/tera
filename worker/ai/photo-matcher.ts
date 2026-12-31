@@ -33,6 +33,10 @@ export function photoDecision(confidence: number) {
 
 async function candidates(groupId: string, target: string) {
 	const vector = offlineMode() ? null : JSON.stringify(await embed(target));
+	return photoCandidatesQuery(groupId, vector);
+}
+
+export function photoCandidatesQuery(groupId: string, vector: string | null) {
 	return sql<Candidate[]>`
  select p.id,p.file_path,p.project_id,p.detected_features,p.usage_count_30d,
  s.name,s.category,s.features_tags,coalesce(1-(p.embedding <=> ${vector}::vector),0) as similarity

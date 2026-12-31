@@ -67,3 +67,26 @@ To górne ograniczenia operacyjne. Działania wymagają uprawnień, jawności po
 | `503` przy otwarciu karty | Respektuj `Retry-After`, maksymalnie trzy próby. Przy przejściowym błędzie odczytu stosuj rosnące odstępy. Nie powtarzaj zapisu o nieznanym skutku. |
 
 **Dowody.** Udostępniaj wyłącznie uprawnionym użytkownikom pliki z `storage/evidence` i `storage/traces`. Sprawdź rzeczywistą ścieżkę i przynależność do katalogu także po rozwiązaniu dowiązań. ZIP zwracaj jako załącznik. Worker usuwa ślady starsze niż 14 dni i zrzuty starsze niż 90 dni. Przetestuj harmonogram usuwania oraz brak sekretów w logach.
+
+## Koszt przygotowania oferty
+
+Administrator widzi na pulpicie wyniki prób ukończonych w ciągu ostatnich 168 godzin. Pomiar zaczyna się po walidacji kontekstu i obejmuje ekstrakcję zakresu, dopasowanie zdjęć, tworzenie szkiców oraz zapis wyniku. Mediana, p95 i udział błędów uwzględniają próby lokalne i próby z modelami. Odrzucenie przed rozpoczęciem generowania, czas decyzji operatora, ręczne edycje i indeksowanie zdjęć pozostają poza pomiarem.
+
+Opcjonalna zmienna `AI_RATES_USD_PER_MILLION` zawiera stawki w USD za milion tokenów wejścia i wyjścia według nazw modeli wysyłanych w żądaniach. Przykład używa fikcyjnych nazw i stawek testowych.
+
+```dotenv
+AI_RATES_USD_PER_MILLION='{"model-testowy":{"input":2,"output":6},"wektory-testowe":{"input":0.2,"output":0}}'
+```
+
+Wstaw aktualne stawki z umowy dla modeli tekstu, obrazu i wektorów. Dla wektorów ustaw `output` na 0. Zrestartuj procesy po zmianie. Pusta zmienna pozwala mierzyć wywołania bez wyceny. Błędna struktura lub ujemna stawka zatrzymuje start. Cennik nie jest przesyłany do modeli.
+
+Wartość w USD to szacunek. System mnoży liczbę tokenów przez stawki obowiązujące na początku próby, bez oddzielnych rabatów za pamięć podręczną. Zmiana cennika nie przelicza historii. Raport dzieli koszt wszystkich zarejestrowanych prób w okresie, łącznie z nieudanymi i powtórzonymi, przez liczbę różnych leadów z co najmniej jedną udaną próbą z AI. Jeśli choć jednemu wywołaniu brakuje stawki lub danych o użyciu, panel ukrywa średnią. Przy braku udanych przygotowań z AI średnia również pozostaje pusta.
+
+Tabela `offer_preparations` zawiera identyfikator leada, czas ukończenia i trwania, wynik, liczniki wywołań i tokenów oraz szacunkową kwotę w milionowych częściach USD. Usunięcie leada usuwa pomiary. Zapis odbywa się po zakończeniu próby. Awaria procesu lub błąd zapisu może pozostawić lukę w raporcie. Przy `PREPARATION_METRICS_UNAVAILABLE` sprawdź migracje i połączenie z bazą. Nie ponawiaj generowania tylko z powodu błędu pomiarów.
+
+## Próby przed wydaniem
+
+- [Pomiar zapytania do historii zdjęć](sql-pomiary.md) opisuje wpływ indeksu na plan i czas odczytu.
+- [Odtworzenie danych i wycofanie wydania](odtwarzanie.md) opisuje izolowaną próbę odtworzenia PostgreSQL i materiałów oraz kroki wymagające środowiska przedprodukcyjnego.
+
+W [CI](../.github/workflows/ci.yml) raporty JSON z Vitest i Playwright muszą wykazać przynajmniej jeden zaliczony test jednostkowy, integracyjny i przeglądarkowy w każdym z odpowiednich zestawów. Raporty trafiają do tymczasowego katalogu runnera. Po testach CI buduje obrazy `tera-web` i `tera-worker`, oznacza je identyfikatorem `GITHUB_SHA` i sprawdza ich obecność. Obrazy pozostają lokalne dla zadania CI. Wdrożenie i trwałe przechowywanie wersji wymagają oddzielnej konfiguracji.

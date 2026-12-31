@@ -15,3 +15,4 @@
 | Symulacja zadania | Próba obsługi kolejki z atrapą wykonania. Wynik w `task_dry_runs` dotyczy wyłącznie symulacji i nie oznacza realizacji oferty. |
 | Profil symulacji | Konto firmowe lub współpracownika z osobnym stanem, blokadą i limitami. Nie przechowuje sesji przeglądarki. |
 | Rezerwacja | Konto i termin przypisane zadaniu w harmonogramie. Worker sprawdza uprawnienia i limit ponownie przed próbą. |
+| Koszt AI na przygotowany lead | Szacunkowy koszt wszystkich wywołań przy generowaniu szkiców w okresie podzielony przez liczbę różnych leadów z udanym przygotowaniem przez AI w tym okresie. |

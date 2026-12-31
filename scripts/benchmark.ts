@@ -19,14 +19,16 @@ function distribution(samples: number[]) {
 		Number(samples[Math.ceil(samples.length * q) - 1].toFixed(3));
 	return { count: samples.length, p50: quantile(0.5), p95: quantile(0.95) };
 }
-async function runSuite(sql: typeof import("../shared/db").sql) {
-	const { receive } = await import("../worker/discord/client");
-	const { matchPhotos } = await import("../worker/ai/photo-matcher");
+async function seedPortfolio(sql: typeof import("../shared/db").sql) {
 	await sql`with projects as (
 insert into studio_projects(id,name,category,approved_for_sharing)
 select md5(i::text)::uuid,'Projekt',case when i%2=0 then 'szafa' else 'hol' end,true from generate_series(1,1000) i returning id)
 insert into project_photos(id,project_id,file_path,sha256,detected_features,indexed_at)
 select id,id,'fixture.jpg',encode(digest(id::text,'sha256'),'hex'),array['zaoblenia'],${now.toISOString()}::timestamptz from projects`;
+}
+async function runSuite(sql: typeof import("../shared/db").sql) {
+	const { receive } = await import("../worker/discord/client");
+	const { matchPhotos } = await import("../worker/ai/photo-matcher");
 	const messages = Array.from({ length: 100 }, (_, i) => ({
 		...cases[0].message,
 		id: String(1000 + i),
@@ -110,7 +112,13 @@ async function benchmark() {
 			const { sql } = await import("../shared/db");
 			try {
 				assert.equal((await sql`select current_database() as db`)[0].db, name);
-				await runSuite(sql);
+				await seedPortfolio(sql);
+				if (process.argv.includes("--sql")) {
+					const { comparePlans } = await import("./sql-plans");
+					await comparePlans(distribution);
+				} else {
+					await runSuite(sql);
+				}
 			} finally {
 				await sql.end();
 			}

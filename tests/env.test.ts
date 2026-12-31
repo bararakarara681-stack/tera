@@ -18,3 +18,11 @@ test("allows offline worker but rejects incomplete Discord settings", () => {
 		loadEnv("worker", { ...base, DISCORD_BOT_TOKEN: "sensitive" }),
 	).toThrow(/DISCORD_CHANNEL_ID/);
 });
+test("odrzuca nieprawidłowy cennik bez ujawniania wartości", () => {
+	expect(() =>
+		loadEnv("worker", {
+			...base,
+			AI_RATES_USD_PER_MILLION: '{"private":{"input":-1,"output":0}}',
+		}),
+	).toThrow(/^Invalid configuration: AI_RATES_USD_PER_MILLION$/);
+});

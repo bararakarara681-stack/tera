@@ -79,6 +79,15 @@ function normalized(text: string) {
 		.trim();
 }
 
+async function historyVectors(history: string[]) {
+	// Finish metering every request before reporting a failed batch.
+	const results = await Promise.allSettled(history.map((v) => embed(v)));
+	return results.map((result) => {
+		if (result.status === "rejected") throw result.reason;
+		return result.value;
+	});
+}
+
 function duplicateCheck(recent: string[]) {
 	const history = recent.slice(0, 50);
 	if (history.some((v) => forbidden(v))) throw Error("FINANCIAL_LEAK_BLOCKED");
@@ -88,7 +97,7 @@ function duplicateCheck(recent: string[]) {
 		if (forbidden(text)) throw Error("FINANCIAL_LEAK_BLOCKED");
 		if (seen.has(normalized(text))) return true;
 		if (!history.length || offlineMode()) return false;
-		vectors ??= Promise.all(history.map((v) => embed(v)));
+		vectors ??= historyVectors(history);
 		const previous = await vectors;
 		const vector = await embed(text);
 		return previous.some((v) => similar(vector, v));

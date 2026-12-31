@@ -26,6 +26,11 @@ test("administrator zatrzymuje kolejkę i sprawdza dziennik", async ({
 			page.getByRole("heading", { name: "Symulacje z ostatnich 7 dni" }),
 		).toBeVisible();
 		await expect(
+			page.getByRole("heading", {
+				name: "Przygotowanie ofert z ostatnich 7 dni",
+			}),
+		).toBeVisible();
+		await expect(
 			page.getByRole("alert").filter({ hasText: "Kolejka wstrzymana" }),
 		).toBeVisible();
 		await page.getByRole("link", { name: "Dziennik", exact: true }).click();

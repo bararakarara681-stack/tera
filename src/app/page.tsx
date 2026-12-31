@@ -1,3 +1,4 @@
+import PreparationReport from "./preparation-report";
 import SimulationReport from "./simulation-report";
 import Link from "next/link";
 import { requireRole } from "@/auth";
@@ -86,6 +87,7 @@ select (select global_kill_switch from brand_settings where id=1) as stopped,
 					<Link href="/logs">Przejdź do dziennika</Link>
 				</section>
 			</div>
+			{user.role === "ADMIN" && <PreparationReport />}
 			<SimulationReport />
 		</Panel>
 	);

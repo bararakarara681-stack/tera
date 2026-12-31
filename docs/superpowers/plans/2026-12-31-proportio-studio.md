@@ -140,12 +140,16 @@ Przy zakładaniu zadań prowadź każdy punkt numerowany jako osobne [zgłoszeni
 
 ### 11. Pomiary przed zmianą parametrów
 
+- [x] Uruchomić [pomiar generowania ofert](2026-12-31-pomiary-ai.md) i sprawdzić [wpływ indeksu na dobór zdjęć](../../sql-pomiary.md).
+
 - [ ] W `worker/ops/metrics.ts` i `scripts/benchmark.ts` mierz czasy przyjęcia, oczekiwania, przygotowania i wykonania osobno. Oddziel czas decyzji człowieka i zaplanowane opóźnienie. Zapisuj p50 i p95, odsetek błędów, liczbę wywołań modeli oraz koszt na przygotowany lead, bez jego treści.
-- [ ] Przygotuj `npm run benchmark` z powtarzalnym zbiorem syntetycznym i stałym zegarem. Proponowany start to 100 różnych alertów, ich powtórna dostawa i katalog 1000 zdjęć testowych. Oczekuj 100 leadów, zera zduplikowanych efektów i zera wycieków. Przeprowadź trzy przebiegi na tej samej konfiguracji.
+- [x] Przygotuj `npm run benchmark` z powtarzalnym zbiorem syntetycznym i stałym zegarem. Proponowany start to 100 różnych alertów, ich powtórna dostawa i katalog 1000 zdjęć testowych. Oczekuj 100 leadów, zera zduplikowanych efektów i zera wycieków. Przeprowadź trzy przebiegi na tej samej konfiguracji.
 - [ ] Porównaj plany zapytań `EXPLAIN (ANALYZE, BUFFERS)` na bazie testowej. Zmieniaj pojedynczo indeksy, liczbę równoległych zadań i ponowne użycie wektorów według skrótu danych oraz wersji modelu. Po każdej zmianie powtórz test. Sprawdź obciążenie pamięci także przy równoczesnym starcie profili.
 - [ ] Na odłożonym zbiorze ocenionym przez operatora porównaj jakość dopasowania, odsetek ręcznych korekt i fałszywych duplikatów. Nie obniżaj progów bezpieczeństwa dla lepszych czasów. Zapisz konfigurację, pomiary przed i po oraz zaakceptowany budżet czasu i kosztu w raporcie odbioru.
 
 ### 12. Próba wydania i wycofania
+
+- [x] Przećwiczyć [odtworzenie na danych syntetycznych](../../odtwarzanie.md) z katalogiem tymczasowym na materiały.
 
 - [ ] W `.github/workflows/ci.yml` połącz `npm run check`, migrację czystej bazy, testy integracji z PostgreSQL i Redis, E2E z atrapami oraz budowę wersjonowanych obrazów. Sprawdź, czy każdy wymagany zestaw uruchomił co najmniej jeden test.
 - [ ] Odtwórz kopię PostgreSQL i wolumenu materiałów w izolacji. Potwierdź liczbę rekordów, skróty plików, działanie logowania i blokadę wysyłki. Zmierz czas odtworzenia i określ z administratorem dopuszczalną utratę danych.

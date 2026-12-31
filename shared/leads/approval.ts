@@ -1,3 +1,4 @@
+import { measurePreparation } from "../preparation";
 import type { TransactionSql } from "postgres";
 import { sql } from "../db";
 import type { PanelUser } from "../db/schema";
@@ -207,45 +208,57 @@ export function regenerate(id: string, input: Generation, actor: Actor) {
 			payload,
 			settings.max_auto_price_spread_ratio,
 		);
-		const scope = await extractScope(context);
-		if (forbidden(JSON.stringify(scope), payload)) throw Error(blocked);
-		const matches = await matchPhotos(scope, payload.fbGroupId, 2);
-		const recent = matches.length
-			? await sql`select generated_text from tasks where status='DONE' and task_type='CHILD_COMMENT_WITH_PHOTO' order by created_at desc limit 50`
-			: [];
-		const drafts: { draft: Draft; resolved: string; match?: Match }[] = [];
-		async function add(type: Draft["type"], match?: Match) {
-			if (match && forbidden(match.visibleDetail, payload))
-				throw Error(blocked);
-			const draft = await generateDraft({
-				type,
-				context,
-				visibleDetail: match?.visibleDetail,
-				recentComments: recent.map((r) => r.generated_text),
-			});
-			drafts.push({
-				draft,
-				resolved: resolve(draft, payload, settings.max_auto_price_spread_ratio),
-				match,
-			});
-		}
-		await add("BIZ_COMMENT");
-		if (payload.estimatedPriceMin && payload.estimatedPriceMax)
-			await add("BIZ_DM");
-		for (const match of matches) await add("CHILD_COMMENT", match);
-		return mutate(id, input.revision, actor, "OFFER_GENERATED", async (tx) => {
-			await verifyPhotos(
-				tx,
-				matches.map((m) => m.photoId),
-				payload.fbGroupId,
-				scope.mandatoryConstraints,
-			);
-			await tx`delete from tasks where lead_id=${id} and status='PENDING_APPROVAL'`;
-			await tx`update leads set payload=${JSON.stringify(payload)}::jsonb,offer_scope=${JSON.stringify(scope)}::jsonb,offer_mode=${mode()} where id=${id}`;
-			for (const { draft, resolved, match } of drafts) {
-				await tx`insert into tasks(lead_id,task_type,generated_text,resolved_text,selected_photo_id,match_confidence,match_rationale,target_sub_scope,visible_detail)
- values(${id},${match ? "CHILD_COMMENT_WITH_PHOTO" : draft.type},${draft.text},${resolved},${match?.photoId ?? null},${match?.confidence ?? null},${match?.rationale ?? null},${match?.targetScope ?? null},${match?.visibleDetail ?? null})`;
+		return measurePreparation(id, async () => {
+			const scope = await extractScope(context);
+			if (forbidden(JSON.stringify(scope), payload)) throw Error(blocked);
+			const matches = await matchPhotos(scope, payload.fbGroupId, 2);
+			const recent = matches.length
+				? await sql`select generated_text from tasks where status='DONE' and task_type='CHILD_COMMENT_WITH_PHOTO' order by created_at desc limit 50`
+				: [];
+			const drafts: { draft: Draft; resolved: string; match?: Match }[] = [];
+			async function add(type: Draft["type"], match?: Match) {
+				if (match && forbidden(match.visibleDetail, payload))
+					throw Error(blocked);
+				const draft = await generateDraft({
+					type,
+					context,
+					visibleDetail: match?.visibleDetail,
+					recentComments: recent.map((r) => r.generated_text),
+				});
+				drafts.push({
+					draft,
+					resolved: resolve(
+						draft,
+						payload,
+						settings.max_auto_price_spread_ratio,
+					),
+					match,
+				});
 			}
+			await add("BIZ_COMMENT");
+			if (payload.estimatedPriceMin && payload.estimatedPriceMax)
+				await add("BIZ_DM");
+			for (const match of matches) await add("CHILD_COMMENT", match);
+			return mutate(
+				id,
+				input.revision,
+				actor,
+				"OFFER_GENERATED",
+				async (tx) => {
+					await verifyPhotos(
+						tx,
+						matches.map((m) => m.photoId),
+						payload.fbGroupId,
+						scope.mandatoryConstraints,
+					);
+					await tx`delete from tasks where lead_id=${id} and status='PENDING_APPROVAL'`;
+					await tx`update leads set payload=${JSON.stringify(payload)}::jsonb,offer_scope=${JSON.stringify(scope)}::jsonb,offer_mode=${mode()} where id=${id}`;
+					for (const { draft, resolved, match } of drafts) {
+						await tx`insert into tasks(lead_id,task_type,generated_text,resolved_text,selected_photo_id,match_confidence,match_rationale,target_sub_scope,visible_detail)
+ values(${id},${match ? "CHILD_COMMENT_WITH_PHOTO" : draft.type},${draft.text},${resolved},${match?.photoId ?? null},${match?.confidence ?? null},${match?.rationale ?? null},${match?.targetScope ?? null},${match?.visibleDetail ?? null})`;
+					}
+				},
+			);
 		});
 	});
 }
