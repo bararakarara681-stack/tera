@@ -1,13 +1,8 @@
-import { sql } from "../../shared/db";
+import { schedule } from "./reservations";
 import { taskQueue } from "../../shared/queue";
 
 export async function dispatchDue(now: Date): Promise<number> {
-	const tasks = await sql<{ id: string }[]>`
-select t.id from ready_simulations t
-where t.created_at<=${now.toISOString()}::timestamptz
-and exists(select 1 from brand_settings where id=1 and not global_kill_switch)
-
-order by t.created_at,t.id limit 100`;
+	const tasks = await schedule(now);
 	if (!tasks.length) return 0;
 	const queue = taskQueue();
 	try {

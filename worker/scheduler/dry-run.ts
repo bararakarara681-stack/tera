@@ -10,7 +10,7 @@ export function startDryRun() {
 	const worker = new Worker<{ taskId: string }>(
 		queueName,
 		(job) => executeTask(job.data.taskId, simulation),
-		{ connection: connection(), concurrency: 1 },
+		{ connection: connection(), concurrency: 6 },
 	);
 	const alarm = (active: boolean) =>
 		void setAlarm("DRY_RUN_QUEUE", active).catch(() =>

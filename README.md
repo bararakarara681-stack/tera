@@ -90,3 +90,14 @@ Po migracji `0007_business_sequence.sql` widok `ready_simulations` udostępnia k
 Uruchom `npm run test:camofox` z katalogu projektu. Wymaga Dockera i OpenSSL. Skrypt tworzy tymczasowy kontener bez zewnętrznej sieci, z osobnym kluczem i lokalną stroną testową. Sprawdza kontrolę dostępu, dokumentację API, odczyt strony, PNG, zakres dozwolonych plików, przesłanie próbki oraz zamknięcie karty. Po teście usuwa kontener. Klient HTTP pozostaje oddzielony od workera symulacji. `DRY_RUN=true` używa syntetycznych obserwacji i nie otwiera Facebooka.
 
 W środowisku z Dockerem VFS można użyć lokalnego, jednowarstwowego obrazu przygotowanego z tego samego wydania przez `CAMOFOX_TEST_IMAGE=tera-camofox-local:1.20.0 npm run test:camofox`, jeśli obraz jest dostępny. Weryfikacja w chmurze użyła manifestu linux/amd64 `sha256:c6f69747efe10f6a0cd2f23bc00fd9397377e205404a14ea1c151716dc2c4d67`. Statyczny widok `/docs/` zwracał HTTP 404. Test wymaga działającego `/openapi.json` i wykonuje operacje bezpośrednio na API.
+
+## Etap 4 — harmonogram symulacji
+
+Uruchom `npm run db:migrate` przed startem panelu i workera. W trybie `DRY_RUN=true` harmonogram działa automatycznie po zatwierdzeniu oferty. Administrator na `/accounts` widzi liczniki, stan każdego profilu, pierwszy termin i do 30 najbliższych zadań. Odśwież stronę po cyklu planowania (co 15 sekund). W `/logs` wybierz konto, aby sprawdzić zmiany i wykonanie zadań.
+
+- Profil `business` zaczyna z limitem trzech komentarzy i dwóch DM dziennie. Pięć profili `child_01`–`child_05` jest wyłączonych. Włączenie wymaga potwierdzenia jawnego udziału. Domyślny limit to jeden komentarz ze zdjęciem dziennie na współpracownika.
+- Etapy 0–1 korzystają z okna 08:30–20:30, etap 2 z 08:00–21:30. Godzina końcowa jest wyłączona. Dni liczone są według strefy Europe/Warsaw. Minimalny odstęp komentarzy jednego konta w tej samej rozpoznanej grupie wynosi odpowiednio 72 lub 48 godzin. Obowiązuje maksymalnie jeden komentarz współpracownika na konto i lead, do dwóch kont na lead na początkowym etapie i do trzech na etapie 2.
+- Ustawienie limitu na zero wstrzymuje daną operację. Przydział pozostaje przypisany do konta. Po zmianie ustawień worker ponownie wyznacza termin. Nie przełącza zadania na inny profil po blokadzie. Sprawdź konto przed ręcznym przywróceniem. Przywrócenie nie powtarza automatycznie próby o niepewnym skutku.
+- Widok `simulation_outcomes` pokazuje `PARTIAL_DONE`, gdy część zadań ukończono, a inne pominięto lub wymagają interwencji. Symulacje nie zmieniają rzeczywistego stanu leada ani liczników publikacji zdjęć.
+
+Testy integracyjne i E2E zmieniają ustawienia kont. Uruchamiaj je w odizolowanej bazie syntetycznej z zatrzymanym workerem. Profile symulacji nie zawierają danych logowania do usług zewnętrznych.

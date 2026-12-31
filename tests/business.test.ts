@@ -52,3 +52,14 @@ test("comment sender policy is independent of private messages", () => {
 		reason: "NO_MESSAGE_BUTTON",
 	});
 });
+test("missing thumbnail or unlinked studio mention holds the collaborator action", () => {
+	for (const attachment of [
+		{ thumbnail: false, linkedMention: true },
+		{ thumbnail: true, linkedMention: false },
+	]) {
+		expect(check({ attachment }, "CHILD_COMMENT_WITH_PHOTO")).toEqual({
+			status: "NEEDS_HUMAN",
+			reason: "MENTION_OR_UPLOAD_FAILED",
+		});
+	}
+});

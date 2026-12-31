@@ -26,6 +26,7 @@ export default async function Panel({ children }: { children: ReactNode }) {
 					<Link href="/leads">Leady</Link>
 					<Link href="/portfolio">Portfolio</Link>
 					<Link href="/logs">Dziennik</Link>
+					{user.role === "ADMIN" && <Link href="/accounts">Konta</Link>}
 					{user.role === "ADMIN" && <Link href="/settings">Ustawienia</Link>}
 					<form
 						action={async () => {

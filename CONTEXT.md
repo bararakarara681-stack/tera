@@ -13,3 +13,5 @@
 | `AWAITING_APPROVAL` | Lead oczekuje na decyzję operatora, np. z powodu niepewnej wyceny. |
 | `NEEDS_HUMAN` | Obsługa konta lub zadania wymaga interwencji człowieka. Pozostałe konta mogą kontynuować pracę. |
 | Symulacja zadania | Próba obsługi kolejki z atrapą wykonania. Wynik w `task_dry_runs` dotyczy wyłącznie symulacji i nie oznacza realizacji oferty. |
+| Profil symulacji | Konto firmowe lub współpracownika z osobnym stanem, blokadą i limitami. Nie przechowuje sesji przeglądarki. |
+| Rezerwacja | Konto i termin przypisane zadaniu w harmonogramie. Worker sprawdza uprawnienia i limit ponownie przed próbą. |

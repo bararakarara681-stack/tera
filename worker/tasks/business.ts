@@ -9,6 +9,7 @@ export const simulation: ActionAdapter = {
 	async inspect() {
 		return {
 			session: "active",
+			attachment: { thumbnail: true, linkedMention: true },
 			post: "open",
 			mention: "none",
 			page: true,
@@ -31,6 +32,11 @@ export function decide(task: Task, view: Observation): Decision {
 	const skip = (reason: string) => ({ status: "SKIPPED" as const, reason });
 	if (view.session !== "active") return stop("SESSION_CHALLENGE");
 	if (view.effect === "unknown") return stop("UNCERTAIN_EFFECT");
+	if (
+		task.task_type === "CHILD_COMMENT_WITH_PHOTO" &&
+		(!view.attachment?.thumbnail || !view.attachment.linkedMention)
+	)
+		return stop("MENTION_OR_UPLOAD_FAILED");
 	if (view.effect === "confirmed")
 		return { status: "DONE", reason: "ALREADY_CONFIRMED" };
 	if (view.post === "forbidden") return skip("POST_FORBIDS_OFFERS");

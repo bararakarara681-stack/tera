@@ -1,9 +1,15 @@
+import { schedule } from "../../worker/scheduler/reservations";
+const now = new Date("2099-01-05T11:00Z");
+async function executeTask(id: string, adapter: Parameters<typeof execute>[1]) {
+	await schedule(now);
+	return execute(id, adapter, () => now);
+}
 import { simulation } from "../../worker/tasks/business";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "vitest";
 import { sql } from "../../shared/db";
 import { dispatchDue } from "../../worker/scheduler/dispatch";
-import { executeTask } from "../../worker/tasks/execute";
+import { executeTask as execute } from "../../worker/tasks/execute";
 import { taskQueue } from "../../shared/queue";
 
 test("recovery, stop after delivery, lost lock and duplicate delivery", async () => {
@@ -25,8 +31,8 @@ test("recovery, stop after delivery, lost lock and duplicate delivery", async ()
 		await sql`select global_kill_switch from brand_settings`;
 	try {
 		expect(previous).toBe(false);
-		await dispatchDue(new Date());
-		await dispatchDue(new Date());
+		await dispatchDue(now);
+		await dispatchDue(now);
 		expect((await queue.getJob(id))?.data).toEqual({ taskId: id });
 		await sql`update brand_settings set global_kill_switch=true`;
 		expect(await executeTask(id, adapter)).toBe("STOPPED");

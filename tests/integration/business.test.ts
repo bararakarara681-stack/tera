@@ -1,7 +1,13 @@
+import { schedule } from "../../worker/scheduler/reservations";
+const now = new Date("2099-01-05T11:00Z");
+async function executeTask(id: string, adapter: Parameters<typeof execute>[1]) {
+	await schedule(now);
+	return execute(id, adapter, () => now);
+}
 import { randomUUID } from "node:crypto";
 import { expect, test } from "vitest";
 import { sql } from "../../shared/db";
-import { executeTask } from "../../worker/tasks/execute";
+import { executeTask as execute } from "../../worker/tasks/execute";
 import { simulation } from "../../worker/tasks/business";
 
 test("business sequence blocks premature delivery and never repeats uncertain writes", async () => {

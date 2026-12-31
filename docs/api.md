@@ -55,3 +55,7 @@ Problemem są dwie jednoczesne sesje operatora. Pierwsza wyświetla szkic, a dru
 4. Brak sesji zwraca `401`, brak uprawnień `403`, błąd danych `422` z kodem i nazwą pola, bez treści wrażliwej. Przy aktywnym wyłączniku pozostaw ofertę do oceny.
 
 Odpowiedź po akceptacji zawiera nową wersję i stan oferty. Test współbieżności obejmuje dwa otwarte widoki tej samej oferty.
+
+### Konta symulacji
+
+Obie operacje wymagają aktywnej roli `ADMIN`. `GET /api/accounts` zwraca sześć profili z bieżącą wersją `revision`, licznikami dziennymi i pierwszym terminem. `PATCH /api/accounts/[id]` identyfikuje profil po `code`. Prześlij JSON z polami `revision`, `status`, `participating`, `stage`, `comment_limit`, `dm_limit`. Wyjście ze stanu `NEEDS_HUMAN` wymaga również `reviewed: true`. Konflikt wersji daje HTTP 409, błędne limity lub brak wymaganego potwierdzenia HTTP 422. Dziennik obsługuje filtr `/logs?account=child_01`.

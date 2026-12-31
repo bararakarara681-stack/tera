@@ -1,5 +1,11 @@
-export type Task = { id: string; lead_id: string; task_type: string };
+export type Task = {
+	id: string;
+	lead_id: string;
+	task_type: string;
+	account_code?: string;
+};
 export type Observation = {
+	attachment?: { thumbnail: boolean; linkedMention: boolean };
 	session: "active" | "challenge";
 	post: "open" | "missing" | "forbidden" | "closed";
 	mention: "none" | "existing" | "unknown";
