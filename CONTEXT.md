@@ -1,0 +1,14 @@
+# Słownik Proportio Studio
+
+| Pojęcie | Znaczenie |
+| --- | --- |
+| Alert | Wiadomość z Discorda z kanału `#grupa`. Treść wskazuje post, pierwszy embed opisuje zapytanie. |
+| Lead | Zapytanie o meble na wymiar przypisane do kanonicznego URL posta. Może też pochodzić z ręcznie dodanego URL. |
+| Duplikat | Ten sam `canonical_post_url`. Kolejny alert nie tworzy leada ani następnej sekwencji działań. |
+| Możliwy duplikat | Ostrzeżenie w alercie lub podobny post pod innym URL. Wymaga oceny operatora. |
+| Koszt produkcji | Wewnętrzna kalkulacja studia wraz z jej składnikami i poziomem pewności. |
+| Wycena klienta | Orientacyjny przedział cenowy dla klienta. Pochodzi z osobnych pól i jest wstawiany do DM przez kod. |
+| `ClientSafeLeadContext` | Zbiór dozwolonych danych opisujących zlecenie, przygotowany dla modelu generującego tekst. |
+| Realizacja | Projekt z portfolio. Jeden projekt może mieć wiele zdjęć. Wymagania obowiązkowe ograniczają wybór przed oceną podobieństwa. |
+| `AWAITING_APPROVAL` | Lead oczekuje na decyzję operatora, np. z powodu niepewnej wyceny. |
+| `NEEDS_HUMAN` | Obsługa konta lub zadania wymaga interwencji człowieka. Pozostałe konta mogą kontynuować pracę. |
