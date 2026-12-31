@@ -2,7 +2,7 @@
 
 [Dokumentacja](README.md) / Konfiguracja i interwencje
 
-To lista kontrolna dla przyszłego wdrożenia Docker Compose. W repozytorium nie ma jeszcze obrazu aplikacji, migracji ani pliku Compose. Konkretne polecenia należy sprawdzić w [pierwszym etapie implementacji](superpowers/plans/2026-12-31-proportio-studio.md).
+[Instrukcja uruchomienia etapu 1](../README.md) opisuje dostępny plik Compose, migracje i konfigurację. Poniższe wymagania dotyczą także przyszłych etapów, w tym modeli i przeglądarek.
 
 ## Kolejność uruchamiania
 

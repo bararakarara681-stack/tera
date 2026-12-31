@@ -8,7 +8,7 @@
 
 **Technologie** — TypeScript, Next.js App Router, Auth.js, Zod, PostgreSQL 16 z pgvector, Redis 7, BullMQ, discord.js, sharp i Camofox v1.20.0. Proponowane uzupełnienia to Node.js 24 LTS, npm z plikiem blokady, Drizzle z migracjami SQL, Vitest i Playwright. Sprawdź zgodność wersji w zadaniu 01.
 
-**Podstawa** — [wymagania v1.0](../../README.md), [decyzje ADR](../../adr/README.md) i [kryteria odbioru](../../odbior.md). Nazwy nowych funkcji, narzędzia uzupełniające, mechanizm wersjonowania, metryki robocze i rozkład prac są propozycją realizacji. Checkboxy określają przyszłe działania.
+**Podstawa** — [wymagania v1.0](../../README.md), [decyzje ADR](../../adr/README.md) i [kryteria odbioru](../../odbior.md). Nazwy nowych funkcji, narzędzia uzupełniające, mechanizm wersjonowania, metryki robocze i rozkład prac są propozycją realizacji. Zaznaczenie oznacza sprawdzoną realizację.
 
 ## Zasady wspólne
 
@@ -40,7 +40,7 @@
 | Konta współpracowników (10) | Wymaga wiarygodnego wyniku 09 oraz zgody na konkretny kanał i rodzaj aktywności. | Administrator i właściciel biznesowy |
 | Optymalizacja, wydanie i pilotaż (11–13) | Pomiary zbieraj od 04. Uruchomienie produkcyjne wymaga odbioru wcześniejszych etapów w zadeklarowanym zakresie. | Właściciel biznesowy i osoba utrzymująca system |
 
-Przy zakładaniu zadań prowadź każdy punkt numerowany jako osobne [zgłoszenie](../../agents/issue-tracker.md) z warunkiem odbioru, testem i zależnościami. W ścieżkach poniżej opisano pliki do utworzenia lub rozbudowy. Polecenia są docelowym kontraktem narzędzi po inicjalizacji. Obecne repozytorium nie zawiera jeszcze aplikacji.
+Przy zakładaniu zadań prowadź każdy punkt numerowany jako osobne [zgłoszenie](../../agents/issue-tracker.md) z warunkiem odbioru, testem i zależnościami. W ścieżkach poniżej opisano pliki do utworzenia lub rozbudowy. Polecenia są docelowym kontraktem narzędzi po inicjalizacji. Aktualny zakres i polecenia opisuje [instrukcja uruchomienia](../../../README.md).
 
 **Środowiska i dostęp**
 
@@ -59,31 +59,32 @@ Przy zakładaniu zadań prowadź każdy punkt numerowany jako osobne [zgłoszeni
 
 ### 01. Powtarzalne środowisko
 
-- [ ] W `package.json`, `package-lock.json`, `tsconfig.json` i `.nvmrc` przypnij zgodny zestaw wersji. Zdefiniuj `dev:web`, `dev:worker`, `db:migrate`, `test`, `test:integration`, `test:e2e`, `build` i `check`. Ostatnie polecenie obejmuje lint, typy, testy jednostkowe i kompilację obu procesów.
-- [ ] W `tests/env.test.ts` sprawdź, że brak wymaganego `DATABASE_URL` kończy start z nazwą pola, a błąd nie ujawnia wartości. Dodaj `loadEnv(processName: 'web' | 'worker'): AppEnv` w `shared/env.ts`. Klucze niewłączonych integracji nie są konieczne do lokalnych testów.
-- [ ] Dodaj `.env.example` z samymi nazwami i bezpiecznymi ustawieniami, `.gitignore`, `Dockerfile` z celami `web` i `worker` oraz `docker-compose.yml` według [konfiguracji](../../utrzymanie.md). Rozdziel profile bazy, modeli i przeglądarek. Domyślna konfiguracja lokalna nie może publikować.
-- [ ] W `.github/workflows/ci.yml` wykonaj `npm ci`, `npm run check` i test kompilacji obrazów. Sprawdź `docker compose config --quiet` oraz `docker compose up -d --wait postgres redis` z testowymi ustawieniami. Oba kontenery mają osiągnąć gotowość na pustych wolumenach.
+- [x] W `package.json`, `package-lock.json`, `tsconfig.json` i `.nvmrc` przypnij zgodny zestaw wersji. Zdefiniuj `dev:web`, `dev:worker`, `db:migrate`, `test`, `test:integration`, `test:e2e`, `build` i `check`. Ostatnie polecenie obejmuje lint, typy, testy jednostkowe i kompilację obu procesów.
+- [x] W `tests/env.test.ts` sprawdź, że brak wymaganego `DATABASE_URL` kończy start z nazwą pola, a błąd nie ujawnia wartości. Dodaj `loadEnv(processName: 'web' | 'worker'): AppEnv` w `shared/env.ts`. Klucze niewłączonych integracji nie są konieczne do lokalnych testów.
+- [x] Dodaj `.env.example` z samymi nazwami i bezpiecznymi ustawieniami, `.gitignore`, `Dockerfile` z celami `web` i `worker` oraz `docker-compose.yml` według [konfiguracji](../../utrzymanie.md). Oddziel bazę od profilu aplikacji. Profile modeli i przeglądarek należą do kolejnych etapów. Domyślna konfiguracja lokalna nie może publikować.
+- [x] W `.github/workflows/ci.yml` wykonaj `npm ci`, `npm run check` i test kompilacji obrazów. Sprawdź `docker compose config --quiet` oraz `docker compose up -d --wait postgres redis` z testowymi ustawieniami. Oba kontenery mają osiągnąć gotowość na pustych wolumenach.
 
 ### 02. Dane, sesje i role
 
-- [ ] W `tests/integration/access.test.ts` sprawdź `expect(anonymous.status).toBe(401)` dla chronionej listy i `expect(operatorWriteSettings.status).toBe(403)` dla ustawień.
-- [ ] Zdefiniuj `shared/db/schema.ts` i `drizzle/0001_core.sql` według [modelu danych](../../architektura.md). Włącz rozszerzenia, klucze, indeksy i ustawienia startowe. Sprawdź ponowne `npm run db:migrate` bez dublowania konfiguracji.
-- [ ] W `src/auth.ts` wprowadź `requireRole(allowed: UserRole[]): Promise<PanelUser>`, obsłuż nieaktywne konta i logowanie. Dodaj `scripts/create-admin.ts` z bezpiecznym pobraniem hasła bez zapisu w historii poleceń.
-- [ ] Zbuduj `src/app/api/health/route.ts` i sygnał życia w `worker/index.ts`. W `npm run test:integration -- access` sprawdź też poprawny odczyt przez aktywnego operatora oraz wykrycie zatrzymanego workera.
+- [x] W `tests/integration/access.test.ts` sprawdź `expect(anonymous.status).toBe(401)` dla chronionej listy i `expect(operatorWriteSettings.status).toBe(403)` dla ustawień.
+- [x] Zdefiniuj `shared/db/schema.ts` i `drizzle/0001_core.sql` według [modelu danych](../../architektura.md). Włącz rozszerzenia, klucze, indeksy i ustawienia startowe. Sprawdź ponowne `npm run db:migrate` bez dublowania konfiguracji.
+- [x] W `src/auth.ts` wprowadź `requireRole(allowed: UserRole[]): Promise<PanelUser>`, obsłuż nieaktywne konta i logowanie. Dodaj `scripts/create-admin.ts` z bezpiecznym pobraniem hasła bez zapisu w historii poleceń.
+- [x] Zbuduj `src/app/api/health/route.ts` i sygnał życia w `worker/index.ts`. W `npm run test:integration -- access` sprawdź też poprawny odczyt przez aktywnego operatora oraz wykrycie zatrzymanego workera.
 
 ### 03. Parser Discorda
 
-- [ ] W `tests/discord-parser.test.ts` wczytaj [oba przypadki JSON](../../przyklady/discord.json). Dla każdego sprawdź `expect(parseAlert(message)).toMatchObject({kind: 'lead', value: expected})`. Dodaj brak URL, letnią datę, różne odstępy w kwotach oraz dwukropek we właściwym tytule.
-- [ ] W `shared/types/discord-lead.ts` zdefiniuj `AlertMessage`, `DiscordLeadPayload` oraz `ParseResult` z wariantami `lead`, `ignored` i `invalid`. W `worker/discord/parser.ts` zaimplementuj `parseAlert(message: AlertMessage): ParseResult` według [reguł parsera](../../discord.md). Filtrowanie kanału wykonuje odbiornik przed analizą.
-- [ ] Uruchom `npm test -- discord-parser`. Sprawdź także klasyfikację po parsowaniu. `Potencjalny lead` ma pozostać odrębną klasą, a niepewność z tytułu nie ustawia `productionConfidence`. Wartość rozpiętości równa 2 wymaga oceny.
+- [x] W `tests/discord-parser.test.ts` wczytaj [oba przypadki JSON](../../przyklady/discord.json). Dla każdego sprawdź `expect(parseAlert(message)).toMatchObject({kind: 'lead', value: expected})`. Dodaj brak URL, letnią datę, różne odstępy w kwotach oraz dwukropek we właściwym tytule.
+- [x] W `shared/types/discord-lead.ts` zdefiniuj `AlertMessage`, `DiscordLeadPayload` oraz `ParseResult` z wariantami `lead`, `ignored` i `invalid`. W `worker/discord/parser.ts` zaimplementuj `parseAlert(message: AlertMessage): ParseResult` według [reguł parsera](../../discord.md). Filtrowanie kanału wykonuje odbiornik przed analizą.
+- [x] Uruchom `npm test -- discord-parser`. Sprawdź także klasyfikację po parsowaniu. `Potencjalny lead` ma pozostać odrębną klasą, a niepewność z tytułu nie ustawia `productionConfidence`. Wartość rozpiętości równa 2 wymaga oceny.
 
 ### 04. Wspólne przyjęcie zgłoszenia i lista
 
-- [ ] W `tests/integration/ingest.test.ts` dostarcz równolegle warianty `posts` i `permalink`. Sprawdź `expect(leadCount).toBe(1)` i `expect(analysisCount).toBe(1)`. Dla innego posta w tej samej lokalizacji przetestuj podobieństwa graniczne 0,85 i 0,70.
-- [ ] W `worker/discord/client.ts` podłącz zdarzenie i kanał testowy. Potwierdź pominięcie wiadomości z innego kanału. W `shared/leads/ingest.ts` udostępnij `ingest(input: LeadInput): Promise<IngestResult>` z wynikami `created`, `duplicate` i `invalid`. Obsłuż konflikt w bazie oraz skan rekordów `NEW` po restarcie.
-- [ ] W `shared/leads/qualify.ts` napisz `qualify(lead: Lead, settings: Settings, now: Date): Decision`. Wynik zawiera stan i przyczyny. Uruchom każdy wariant z [macierzy przyczyn](../../discord.md). Sprawdź odległość 200 i 201 km, wiek 24 i 25 h, powtórzenia oraz brak czasu publikacji. Przed włączeniem wektorów użyj trigramów.
-- [ ] Połącz `src/app/api/leads/route.ts`, `src/app/api/leads/[id]/route.ts`, `src/app/leads/page.tsx` i `src/app/leads/[id]/page.tsx`. Uwzględnij filtry, dwa widoki danych, ręczne dodanie i pomijanie z powodem.
-- [ ] Uruchom `npm run test:integration -- ingest` oraz `npm run test:e2e -- leads`. Na kanale testowym zweryfikuj, czy URL i pierwszy embed przychodzą w jednym zdarzeniu. Jeżeli karta pojawia się dopiero po edycji, dodaj test aktualizacji po `discordMessageId` przed rozszerzeniem odbiornika.
+- [x] W `tests/integration/ingest.test.ts` dostarcz równolegle warianty `posts` i `permalink`. Sprawdź `expect(leadCount).toBe(1)` i `expect(analysisCount).toBe(1)`. Dla innego posta w tej samej lokalizacji przetestuj podobieństwa graniczne 0,85 i 0,70.
+- [x] W `worker/discord/client.ts` podłącz zdarzenie i kanał testowy. Potwierdź pominięcie wiadomości z innego kanału. W `shared/leads/ingest.ts` udostępnij `ingest(input: LeadInput): Promise<IngestResult>` z wynikami `created`, `duplicate` i `invalid`. Obsłuż konflikt w bazie oraz skan rekordów `NEW` po restarcie.
+- [x] W `shared/leads/qualify.ts` napisz `qualify(lead: Lead, settings: Settings, now: Date): Decision`. Wynik zawiera stan i przyczyny. Uruchom każdy wariant z [macierzy przyczyn](../../discord.md). Sprawdź odległość 200 i 201 km, wiek 24 i 25 h, powtórzenia oraz brak czasu publikacji. Przed włączeniem wektorów użyj trigramów.
+- [x] Połącz `src/app/api/leads/route.ts`, `src/app/api/leads/[id]/route.ts`, `src/app/leads/page.tsx` i `src/app/leads/[id]/page.tsx`. Uwzględnij filtry, dwa widoki danych, ręczne dodanie i pomijanie z powodem.
+- [x] Uruchom `npm run test:integration` oraz `npm run test:e2e`.
+- [ ] Na kanale testowym zweryfikuj, czy URL i pierwszy embed przychodzą w jednym zdarzeniu. Jeżeli karta pojawia się dopiero po edycji, dodaj test aktualizacji po `discordMessageId` przed rozszerzeniem odbiornika.
 
 ## Etap 2. Przygotowanie i zatwierdzenie oferty
 

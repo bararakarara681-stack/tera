@@ -2,7 +2,7 @@
 
 [Dokumentacja](README.md) / [Szczegółowy plan realizacji](superpowers/plans/2026-12-31-proportio-studio.md)
 
-Każdy etap kończy się demonstracją działającej ścieżki i zapisem wyników. Poniższe kryteria są planem odbioru. Żaden etap aplikacji nie został jeszcze potwierdzony.
+Etap 1 przeszedł lokalne testy automatyczne z syntetycznymi zdarzeniami. Do pełnego odbioru pozostała weryfikacja rzeczywistego zdarzenia Discord Gateway. Pozostałe etapy wymagają implementacji.
 
 ## Co pokazać po każdym etapie
 

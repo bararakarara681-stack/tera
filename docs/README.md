@@ -2,7 +2,7 @@
 
 **Jak przejść od posta w grupie do sprawdzonej oferty?** System zbiera zapytania z Discorda, wykrywa powtórzenia i przygotowuje treść oraz zdjęcia realizacji. Operator widzi, z czego wynika propozycja, i decyduje, czy można ją wysłać. Koszty produkcji pozostają w studiu.
 
-> **Status** — projekt według specyfikacji technicznej 1.0 Final. Repozytorium zawiera dokumentację. Opisane ekrany, API i testy są wymaganiami do realizacji. Wszystkie przykłady danych są fikcyjne.
+> **Status** — etap 1 działa lokalnie. [Uruchomienie i testy](../README.md) obejmują panel i przetwarzanie syntetycznych alertów. Odbiór z rzeczywistego kanału Discord wymaga potwierdzenia. Pozostałe etapy opisują projekt docelowy.
 
 ## Od czego zacząć
 
