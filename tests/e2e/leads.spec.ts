@@ -6,7 +6,7 @@ test("panel wymaga sesji", async ({ page }) => {
 	await expect(page).toHaveURL(/\/login/);
 });
 
-test("operator dodaje, filtruje i pomija zapytanie z powodem", async ({
+test("użytkownik dodaje, filtruje i pomija zapytanie z powodem", async ({
 	page,
 }) => {
 	const { E2E_EMAIL, E2E_PASSWORD } = process.env;
@@ -56,4 +56,48 @@ test("operator dodaje, filtruje i pomija zapytanie z powodem", async ({
 	await expect(page.getByRole("link", { name })).toBeVisible();
 	await page.getByRole("button", { name: "Wyloguj" }).click();
 	await expect(page).toHaveURL(/\/login/);
+});
+
+test("syntetyczny Discord • podgląd pokazuje wyłącznie poprawną wycenę", async ({
+	page,
+}) => {
+	const { E2E_EMAIL, E2E_PASSWORD } = process.env;
+	if (!E2E_EMAIL || !E2E_PASSWORD) throw new Error("Missing E2E configuration");
+	const { sql } = await import("../../shared/db");
+	const { receive } = await import("../../worker/discord/client");
+	const { default: cases } = await import("../../docs/przyklady/discord.json", {
+		with: { type: "json" },
+	});
+	const group = String(Date.now());
+	const message = structuredClone(cases[0].message);
+	message.id = group;
+	message.content = "https://facebook.com/groups/" + group + "/posts/20/";
+	message.embeds[0].description = "Koszt produkcji: wewnętrzny";
+	try {
+		const result = await receive(
+			message,
+			"100",
+			new Date("2026-01-12T09:18:00Z"),
+		);
+		if (result.kind !== "created") throw new Error("Expected single lead");
+		await page.goto("/login");
+		await page.locator("[name=email]").fill(E2E_EMAIL);
+		await page.locator("[name=password]").fill(E2E_PASSWORD);
+		await page.locator("button[type=submit]").click();
+		await page.waitForURL("**/leads");
+		await page.goto("/leads/" + result.id);
+		await expect(page.locator(".offer")).toContainText("12 000–24 000 zł");
+		await expect(page.locator(".offer")).not.toContainText("Koszt produkcji");
+		await expect(page.locator(".internal")).toContainText("wewnętrzny");
+		expect(
+			await (
+				await page.request.get(
+					"/api/leads?fb_group_id=" + group + "&status=SKIPPED",
+				)
+			).json(),
+		).toEqual([]);
+	} finally {
+		await sql`delete from audit_logs where lead_id in (select id from leads where fb_group_id=${group})`;
+		await sql`delete from leads where fb_group_id=${group}`;
+	}
 });

@@ -51,22 +51,26 @@ export default function Detail({
 						<section className="card offer">
 							<small>Zakres i wycena</small>
 							<h2>Oferta dla klienta</h2>
-							<p>{lead.jobDescriptionClean}</p>
-							{lead.jobSummary && <p>{lead.jobSummary}</p>}
+							<p>Podgląd roboczy. Wymaga sprawdzenia przez studio.</p>
 							<dl>
-								<dt>Rodzaj mebli</dt>
-								<dd>{lead.furnitureType || "Nie określono"}</dd>
-								<dt>Brakujące informacje</dt>
-								<dd>{lead.missingDetailsNote || "—"}</dd>
 								<dt>Wstępna wycena dla klienta</dt>
 								<dd>
-									<strong>{lead.estimatedPriceRaw || "Brak wyceny"}</strong>
+									<strong>
+										{lead.estimatedPriceMin && lead.estimatedPriceMax
+											? [lead.estimatedPriceMin, lead.estimatedPriceMax]
+													.map((n) => n.toLocaleString("pl-PL"))
+													.join("–") + " zł"
+											: "Brak wyceny"}
+									</strong>
 								</dd>
 							</dl>
 						</section>
 						<section className="card internal">
 							<small>Tylko dla studia</small>
 							<h2>Dane wewnętrzne</h2>
+							<p>{lead.jobDescriptionClean}</p>
+							{lead.jobSummary && <p>{lead.jobSummary}</p>}
+
 							{lead.duplicateWarning && (
 								<p>
 									Możliwy duplikat{" "}
@@ -78,6 +82,10 @@ export default function Detail({
 								</p>
 							)}
 							<dl>
+								<dt>Rodzaj mebli</dt>
+								<dd>{lead.furnitureType || "Nie określono"}</dd>
+								<dt>Brakujące informacje</dt>
+								<dd>{lead.missingDetailsNote || "—"}</dd>
 								<dt>Klasa</dt>
 								<dd>{lead.leadTier || "—"}</dd>
 								<dt>Koszt produkcji</dt>
