@@ -1,3 +1,5 @@
+import { startRetention } from "./ops/retention";
+import { startDryRun } from "./scheduler/dry-run";
 import { loadEnv } from "../shared/env";
 import { heartbeat } from "../shared/heartbeat";
 import { recoverNew } from "../shared/leads/ingest";
@@ -9,6 +11,8 @@ async function main() {
 		await connect(env.DISCORD_BOT_TOKEN, env.DISCORD_CHANNEL_ID);
 	else console.info("Discord offline");
 	await heartbeat();
+	startRetention();
+	if (process.env.DRY_RUN === "true") startDryRun();
 	setInterval(
 		() => heartbeat().catch(() => console.error("HEARTBEAT_FAILED")),
 		15000,

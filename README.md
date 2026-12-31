@@ -64,3 +64,21 @@ Pracuj na wydzielonej bazie testowej i testowej instancji Redis. Wyłącz zewnę
 | `npm run test:e2e` | Działający panel z tą samą bazą, Chromium oraz zmienne `E2E_EMAIL` i `E2E_PASSWORD` konta testowego |
 
 Jeśli nie masz lokalnego Chromium, użyj `npx playwright install chromium`. W środowisku CI kolejność kroków określa [workflow](.github/workflows/ci.yml).
+
+## Etap 3 — symulacja kolejki
+
+Po `npm ci` i `npm run db:migrate` uruchom jeden proces `DRY_RUN=true npm run dev:worker` zamiast zwykłego workera. Bez tej flagi obsługa kolejki pozostaje wyłączona. Symulacja korzysta z pustej atrapy i nie łączy się z Facebookiem. Na lokalnej bazie testowej zatwierdź ofertę i sprawdź w `/logs` wpisy `DRY_RUN_STARTED` i `DRY_RUN_DONE`. Nie potwierdzają one publikacji.
+
+Co 15 sekund worker przekazuje do BullMQ do 100 zadań ze statusem `QUEUED`. Identyfikatorem zadania w Redisie jest UUID z PostgreSQL. Osobna tabela `task_dry_runs` pozwala rozpoznać ponowne dostarczenie bez zmiany statusu oferty. Po przerwaniu procesu wpis `STARTED` może pozostać bez wyniku. Tak jak `NEEDS_HUMAN` wymaga sprawdzenia przez operatora i blokuje automatyczne powtórzenie.
+
+Administrator może wstrzymać i wznowić kolejkę w `/settings`. Wyłącznik blokuje też zatwierdzanie nowych ofert. Nie anuluje czynności, które już się rozpoczęły. Dziennik udostępnia ostatnie 100 zdarzeń administratorom i operatorom. Do testów integracyjnych i E2E używaj wydzielonej bazy i Redisa, bez równoległych procesów zmieniających ustawienia globalne.
+
+### Pulpit, alarmy i dowody
+
+Po migracji `0006_worker_alerts.sql` otwórz `/`. Pulpit pokazuje stan usług, wyłącznik i statystyki od północy w strefie Europe/Warsaw. Po odświeżeniu zobaczysz też maksymalnie 20 ostatnich symulacji o niepewnym wyniku lub pozostających w stanie `STARTED` dłużej niż pięć minut. To próg ostrzeżenia, bez automatycznego ponowienia.
+
+Worker rejestruje awarię i powrót do działania w dzienniku. Trwałe alarmy dotyczą przekazywania zadań, wykonania symulacji i retencji. Alarm wykonania znika po zakończeniu kolejnego zadania BullMQ. Powiadomienia pozostają w panelu.
+
+Dziennik `/logs` obsługuje parametry `level` i `lead` (UUID). Dla wpisów z `metadata_json.taskId` pokazuje dostępne dowody. Aktywny operator lub administrator może pobrać zrzuty `storage/evidence/<UUID zadania>/before.png` i `after.png` oraz archiwum `storage/traces/<UUID zadania>/trace.zip`. Symulacja nie tworzy zrzutów ani śladów przeglądarki. Używaj tylko oczyszczonych plików bez sekretów.
+
+Po 90 dniach dla PNG i 14 dniach dla ZIP od ostatniej modyfikacji plik przestaje być dostępny przez API. Worker usuwa wygasłe pliki przy starcie i co godzinę. Inne nazwy, katalogi powiązane dowiązaniami i pliki z wieloma dowiązaniami pozostają poza obsługą.

@@ -77,3 +77,70 @@ test("lead read model separates production costs from the client estimate", asyn
 		await sql`delete from leads where canonical_post_url=${url}`;
 	}
 });
+test("kill switch requires an active admin and audits only transitions", async () => {
+	const { POST } = await import("../../src/app/api/system/kill-switch/route");
+	const set = (value: unknown) =>
+		POST(
+			new Request("http://localhost/api/system/kill-switch", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ global_kill_switch: value }),
+			}),
+		);
+	expect((await set(true)).status).toBe(401);
+	const [{ id }] =
+		await sql`insert into users(email,password_hash) values(${randomUUID() + "@example.test"},'disabled') returning id`;
+	const [{ global_kill_switch: before }] =
+		await sql`select global_kill_switch from brand_settings`;
+	try {
+		session.id = id;
+		expect((await set(true)).status).toBe(403);
+		await sql`update users set role='ADMIN' where id=${id}`;
+		expect((await set("false")).status).toBe(422);
+		for (const value of [!before, !before, before]) {
+			const response = await set(value);
+			expect(response.status).toBe(200);
+			expect(await response.json()).toMatchObject({
+				global_kill_switch: value,
+			});
+		}
+		expect(
+			await sql`select id from audit_logs where user_id=${id} and level='SECURITY'`,
+		).toHaveLength(2);
+	} finally {
+		session.id = "";
+		await sql`update brand_settings set global_kill_switch=${before}`;
+		await sql`delete from audit_logs where user_id=${id}`;
+		await sql`delete from users where id=${id}`;
+	}
+});
+
+test("only active panel users can download private traces", async () => {
+	const { GET } = await import("../../src/app/api/artifacts/[...path]/route");
+	const { mkdir, writeFile, rm } = await import("node:fs/promises");
+	const task = randomUUID();
+	const path = ["traces", task, "trace.zip"];
+	const dir = `storage/traces/${task}`;
+	const get = () =>
+		GET(new Request("http://localhost/api/artifacts/" + path.join("/")), {
+			params: Promise.resolve({ path }),
+		});
+	expect((await get()).status).toBe(401);
+	const [{ id }] =
+		await sql`insert into users(email,password_hash) values(${randomUUID() + "@example.test"},'disabled') returning id`;
+	try {
+		await mkdir(dir, { recursive: true });
+		await writeFile(dir + "/trace.zip", "synthetic");
+		session.id = id;
+		const response = await get();
+		expect(response.status).toBe(200);
+		expect(response.headers.get("cache-control")).toContain("no-store");
+		expect(await response.text()).toBe("synthetic");
+		await sql`update users set active=false where id=${id}`;
+		expect((await get()).status).toBe(401);
+	} finally {
+		session.id = "";
+		await rm(dir, { recursive: true, force: true });
+		await sql`delete from users where id=${id}`;
+	}
+});

@@ -12,7 +12,7 @@
 		"db:migrate": "node --env-file-if-exists=.env --import tsx scripts/migrate.ts",
 		"admin:create": "node --env-file-if-exists=.env --import tsx scripts/create-admin.ts",
 		"test": "vitest run --exclude \"tests/integration/**\" --exclude \"tests/e2e/**\"",
-		"test:integration": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run tests/integration",
+		"test:integration": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run tests/integration --no-file-parallelism",
 		"test:e2e": "node --env-file-if-exists=.env node_modules/@playwright/test/cli.js test",
 		"build": "next build --webpack && tsc --noEmit",
 		"start": "next start",
@@ -21,6 +21,7 @@
 	},
 	"dependencies": {
 		"bcryptjs": "3.0.3",
+		"bullmq": "5.81.6",
 		"discord.js": "14.29.0",
 		"drizzle-orm": "0.45.4",
 		"ioredis": "6.2.0",

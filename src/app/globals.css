@@ -293,3 +293,25 @@ body {
 		border: none;
 	}
 }
+
+.studio nav {
+	flex-wrap: wrap;
+}
+.studio .metrics {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+	gap: 16px;
+	margin: 28px 0;
+}
+.studio .metrics strong {
+	display: block;
+	font:
+		38px Georgia,
+		serif;
+}
+.studio .notice {
+	padding: 18px;
+	border-left: 4px solid #a73518;
+	background: #fff3e7;
+	margin: 16px 0;
+}

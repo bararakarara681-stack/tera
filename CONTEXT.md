@@ -12,3 +12,4 @@
 | Realizacja | Projekt z portfolio. Jeden projekt może mieć wiele zdjęć. Wymagania obowiązkowe ograniczają wybór przed oceną podobieństwa. |
 | `AWAITING_APPROVAL` | Lead oczekuje na decyzję operatora, np. z powodu niepewnej wyceny. |
 | `NEEDS_HUMAN` | Obsługa konta lub zadania wymaga interwencji człowieka. Pozostałe konta mogą kontynuować pracę. |
+| Symulacja zadania | Próba obsługi kolejki z atrapą wykonania. Wynik w `task_dry_runs` dotyczy wyłącznie symulacji i nie oznacza realizacji oferty. |
