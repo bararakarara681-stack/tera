@@ -1,10 +1,10 @@
 import { monitor, setAlarm } from "../ops/alerts";
 import { Worker } from "bullmq";
 import { connection, queueName } from "../../shared/queue";
-import { executeTask, type ActionAdapter } from "../tasks/execute";
+import { executeTask } from "../tasks/execute";
 import { dispatchDue } from "./dispatch";
 
-const simulation: ActionAdapter = { async inspect() {}, async perform() {} };
+import { simulation } from "../tasks/business";
 
 export function startDryRun() {
 	const worker = new Worker<{ taskId: string }>(

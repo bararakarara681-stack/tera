@@ -1,3 +1,4 @@
+import { simulation } from "../../worker/tasks/business";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "vitest";
 import { sql } from "../../shared/db";
@@ -8,14 +9,16 @@ import { taskQueue } from "../../shared/queue";
 test("recovery, stop after delivery, lost lock and duplicate delivery", async () => {
 	const [{ id: lead }] =
 		await sql`insert into leads(canonical_post_url,payload,status) values(${randomUUID()},'{}','QUEUED') returning id`;
+	await sql`with pre as (insert into tasks(lead_id,task_type,status) values(${lead},'BIZ_READ_POST','QUEUED') returning id) insert into task_dry_runs(task_id,status,verification_json) select id,'DONE','{"confirmed":true}' from pre`;
 	const [{ id }] =
-		await sql`insert into tasks(lead_id,task_type,status) values(${lead},'BIZ_READ_POST','QUEUED') returning id`;
+		await sql`insert into tasks(lead_id,task_type,status) values(${lead},'BIZ_COMMENT','QUEUED') returning id`;
 	const queue = taskQueue();
 	let externalWrites = 0;
 	const adapter = {
-		inspect: async () => {},
-		perform: async () => {
+		...simulation,
+		perform: async (task: Parameters<typeof simulation.perform>[0]) => {
 			externalWrites++;
+			return simulation.perform(task);
 		},
 	};
 	const [{ global_kill_switch: previous }] =
@@ -32,8 +35,9 @@ test("recovery, stop after delivery, lost lock and duplicate delivery", async ()
 		expect(
 			await executeTask(id, {
 				...adapter,
-				inspect: async () => {
+				inspect: async (task: Parameters<typeof simulation.inspect>[0]) => {
 					await (await queue.client).del("test:lock:account:business");
+					return simulation.inspect(task);
 				},
 			}),
 		).toBe("LOCK_LOST");
@@ -45,7 +49,7 @@ test("recovery, stop after delivery, lost lock and duplicate delivery", async ()
 			{ status: "QUEUED" },
 		]);
 		const [{ id: second }] =
-			await sql`insert into tasks(lead_id,task_type,status) values(${lead},'BIZ_COMMENT','QUEUED') returning id`;
+			await sql`insert into tasks(lead_id,task_type,status) values(${lead},'BIZ_DM','QUEUED') returning id`;
 		const uncertain = {
 			...adapter,
 			perform: async () => {
