@@ -1,6 +1,6 @@
-import { authorized } from "../../../auth";
-import { sql } from "../../../../shared/db";
 import { z } from "zod";
+import { sql } from "../../../../shared/db";
+import { authorized } from "../../../auth";
 
 const settingsSchema = z
 	.strictObject({
@@ -36,7 +36,7 @@ export function PATCH(request: Request) {
 		const settings = await sql.begin(async (tx) => {
 			const [updated] =
 				await tx`update brand_settings set ${tx(result.data)}, updated_at=now() where id=1 returning *`;
-			await tx`insert into audit_logs(user_id,event_code,metadata_json) values (${user.id},'SETTINGS_UPDATED',${tx.json({ fields: Object.keys(result.data) })})`;
+			await tx`insert into audit_logs(user_id,event_code,metadata_json) values (${user.id},'SETTINGS_UPDATED',${JSON.stringify({ fields: Object.keys(result.data) })}::jsonb)`;
 			return updated;
 		});
 		return Response.json(settings);
