@@ -3,7 +3,9 @@ WORKDIR /app
 COPY package*.json ./
 RUN --mount=type=secret,id=ca if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; npm ci
 COPY . .
-RUN mkdir -p /app/storage && chown node:node /app/storage
+# Local workspaces can use umask 077. Keep application code owned by root.
+RUN find . -path ./node_modules -prune -o -exec chmod a+rX {} + \
+    && mkdir -p /app/storage && chown node:node /app/storage
 ENV NEXT_TELEMETRY_DISABLED=1
 FROM base AS worker
 USER node

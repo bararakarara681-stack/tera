@@ -39,4 +39,13 @@ jobs:
           for service in web worker; do
             docker tag "tera-$service:latest" "tera-$service:$GITHUB_SHA"
             docker image inspect "tera-$service:$GITHUB_SHA" --format '{{.Id}}'
+            docker run --rm --network none --entrypoint sh "tera-$service:$GITHUB_SHA" -ec '
+              test "$(id -un)" = node
+              test ! -e .env
+              test -r package.json
+              test -r drizzle/0001_core.sql
+              test -r worker/index.ts
+              test -w /app/storage
+              node --import tsx --input-type=module -e "import \"./shared/env.ts\""
+            '
           done
