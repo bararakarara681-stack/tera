@@ -82,3 +82,11 @@ Worker rejestruje awarię i powrót do działania w dzienniku. Trwałe alarmy do
 Dziennik `/logs` obsługuje parametry `level` i `lead` (UUID). Dla wpisów z `metadata_json.taskId` pokazuje dostępne dowody. Aktywny operator lub administrator może pobrać zrzuty `storage/evidence/<UUID zadania>/before.png` i `after.png` oraz archiwum `storage/traces/<UUID zadania>/trace.zip`. Symulacja nie tworzy zrzutów ani śladów przeglądarki. Używaj tylko oczyszczonych plików bez sekretów.
 
 Po 90 dniach dla PNG i 14 dniach dla ZIP od ostatniej modyfikacji plik przestaje być dostępny przez API. Worker usuwa wygasłe pliki przy starcie i co godzinę. Inne nazwy, katalogi powiązane dowiązaniami i pliki z wieloma dowiązaniami pozostają poza obsługą.
+
+### Etap 3 — kolejność symulacji i test Camofox
+
+Po migracji `0007_business_sequence.sql` widok `ready_simulations` udostępnia komentarz firmowy dopiero po potwierdzonym odczycie. Wiadomość prywatna i komentarze ze zdjęciem wymagają potwierdzonego komentarza firmowego. Worker sprawdza zależności także po pobraniu zadania. Wynik `SKIPPED` lub `NEEDS_HUMAN` nie odblokowuje zależnych czynności. Symulacja zapisuje powód i wybranego nadawcę w `verification_json`. Brak przycisku DM daje `NO_MESSAGE_BUTTON` z `confirmed=false`.
+
+Uruchom `npm run test:camofox` z katalogu projektu. Wymaga Dockera i OpenSSL. Skrypt tworzy tymczasowy kontener bez zewnętrznej sieci, z osobnym kluczem i lokalną stroną testową. Sprawdza kontrolę dostępu, dokumentację API, odczyt strony, PNG, zakres dozwolonych plików, przesłanie próbki oraz zamknięcie karty. Po teście usuwa kontener. Klient HTTP pozostaje oddzielony od workera symulacji. `DRY_RUN=true` używa syntetycznych obserwacji i nie otwiera Facebooka.
+
+W środowisku z Dockerem VFS można użyć lokalnego, jednowarstwowego obrazu przygotowanego z tego samego wydania przez `CAMOFOX_TEST_IMAGE=tera-camofox-local:1.20.0 npm run test:camofox`, jeśli obraz jest dostępny. Weryfikacja w chmurze użyła manifestu linux/amd64 `sha256:c6f69747efe10f6a0cd2f23bc00fd9397377e205404a14ea1c151716dc2c4d67`. Statyczny widok `/docs/` zwracał HTTP 404. Test wymaga działającego `/openapi.json` i wykonuje operacje bezpośrednio na API.

@@ -30,9 +30,9 @@ Sekrety wstrzykuj z magazynu sekretów lub lokalnego, ignorowanego pliku środow
 
 ## Izolacja i zgodność Camofox
 
-- Przypnij `ghcr.io/jo-inc/camofox-browser:v1.20.0`. Każde konto ma swój profil w `/home/camofox/.camofox`, osobny wolumen oraz dostęp do potrzebnych materiałów tylko do odczytu. Zweryfikuj uprawnienia UID 1000 i wyłącz publiczne raporty przez `CAMOFOX_CRASH_REPORT_ENABLED=false`.
+- Przypnij `ghcr.io/jo-inc/camofox-browser:1.20.0`. Każde konto ma swój profil w `/home/camofox/.camofox`, osobny wolumen oraz dostęp do potrzebnych materiałów tylko do odczytu. Zweryfikuj uprawnienia UID 1000 i wyłącz publiczne raporty przez `CAMOFOX_CRASH_REPORT_ENABLED=false`.
 - Zostaw port 9377, bazę i Redis w prywatnej sieci kontenerów bez mapowania na hosta. Ogranicz ruch zaporą. Worker potrzebuje wyjścia do Discorda i API modeli, a kontenery przeglądarek do swoich usług sieciowych. Sama sieć z `internal: true` odetnie wymagany ruch.
-- Sprawdź `GET /health` oraz OpenAPI pod `/docs` działającej wersji. Potwierdź nagłówek autoryzacji, pobieranie drzewa dostępności i zrzutu, upload oraz zmienną katalogu uploadu. `CAMOFOX_UPLOAD_DIR_ENV` w specyfikacji to nazwa robocza. Przetestuj odmowę dostępu bez klucza i próbę odczytu spoza katalogu.
+- Sprawdź `GET /health` i pobierz specyfikację przez `GET /openapi.json`. Obraz 1.20.0 zwraca 404 dla statycznego widoku `/docs/`. Endpoint zrzutu zwraca bezpośrednio PNG. Potwierdź nagłówek autoryzacji, pobieranie drzewa dostępności i zrzutu, upload oraz zmienną katalogu uploadu. W wydaniu 1.20.0 użyj `CAMOFOX_UPLOADS_DIR` i nagłówka `Authorization: Bearer <klucz>`. Przetestuj odmowę dostępu bez klucza i próbę odczytu spoza katalogu.
 - Przy `POST /tabs` ustaw rejestrowanie przebiegu na pierwszej karcie sesji. Odświeżaj widok po każdej zmianie interfejsu. Zamykaj kartę po zakończeniu. Weryfikuj sesję, właściwy profil i wynik każdej operacji w wersjach PL oraz EN.
 
 ## Limity z projektu
