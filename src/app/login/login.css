@@ -1,0 +1,55 @@
+.studio-login {
+	min-height: 100svh;
+	display: grid;
+	place-items: center;
+	padding: 24px;
+	color: #303b2b;
+	background: #efeee7;
+}
+.studio-login form {
+	width: min(420px, 100%);
+	background: #fffefa;
+	border: 1px solid #dcdcd0;
+	border-radius: 20px;
+	padding: clamp(24px, 6vw, 46px);
+	display: grid;
+	gap: 22px;
+	box-shadow: 0 12px 48px #293e2210;
+}
+.studio-login p {
+	font-size: 11px;
+	letter-spacing: 3px;
+	font-weight: 700;
+	margin: 0;
+}
+.studio-login h1 {
+	font:
+		normal 38px Georgia,
+		serif;
+	margin: 0 0 6px;
+}
+.studio-login label {
+	font-size: 14px;
+	display: grid;
+	gap: 8px;
+	min-width: 0;
+}
+.studio-login input,
+.studio-login button {
+	padding: 14px;
+	font: inherit;
+	border: 1px solid #c8caba;
+	border-radius: 8px;
+	width: 100%;
+	min-width: 0;
+}
+.studio-login button {
+	background: #36472d;
+	color: white;
+	border: 0;
+	cursor: pointer;
+}
+.studio-login [role="alert"] {
+	color: #963226;
+	font-size: 14px;
+}
