@@ -44,6 +44,7 @@ test("nieudane wywołanie modelu i lokalne ponowienie pozostają oddzielnymi pr�
 		vi.stubEnv("LLM_API_KEY", "fake");
 		vi.stubEnv("LLM_TEXT_MODEL", "chat");
 		vi.stubEnv("EMBEDDING_MODEL", "vector");
+		vi.stubEnv("EMBEDDING_CACHE_TTL_SECONDS", "900");
 		vi.stubEnv("STUDIO_PHONE", "000 000 000");
 		vi.stubEnv("PORTFOLIO_URL", "https://example.test/realizacje");
 		vi.stubEnv(
@@ -55,37 +56,40 @@ test("nieudane wywołanie modelu i lokalne ponowienie pozostają oddzielnymi pr�
 				usage: { prompt_tokens: 100, completion_tokens: 10 },
 				choices: [{ message: { content: JSON.stringify(message) } }],
 			});
+		const scope = () =>
+			chat({
+				subScopes: ["szafa"],
+				mandatoryConstraints: ["syntetyczne-testowe"],
+				timelineHint: null,
+				missingInfo: [],
+			});
+		const draft = (type: string) =>
+			chat({ text: offline.tasks.find((t) => t.type === type)?.text });
 		vi.stubGlobal(
 			"fetch",
 			vi
 				.fn()
-				.mockResolvedValueOnce(
-					chat({
-						subScopes: ["szafa"],
-						mandatoryConstraints: ["syntetyczne-testowe"],
-						timelineHint: null,
-						missingInfo: [],
-					}),
-				)
+				.mockResolvedValueOnce(scope())
 				.mockResolvedValueOnce(
 					Response.json({
 						usage: { prompt_tokens: 50 },
 						data: [{ embedding: Array(1536).fill(1) }],
 					}),
 				)
-				.mockResolvedValueOnce(
-					chat({
-						text: offline.tasks.find((t) => t.type === "BIZ_COMMENT")?.text,
-					}),
-				)
-				.mockResolvedValueOnce(
-					chat({ text: offline.tasks.find((t) => t.type === "BIZ_DM")?.text }),
-				),
+				.mockResolvedValueOnce(draft("BIZ_COMMENT"))
+				.mockResolvedValueOnce(draft("BIZ_DM"))
+				.mockResolvedValueOnce(scope())
+				.mockResolvedValueOnce(draft("BIZ_COMMENT"))
+				.mockResolvedValueOnce(draft("BIZ_DM")),
 		);
 		await regenerate(result.id, { revision: 1 }, actor);
+		await regenerate(result.id, { revision: 2 }, actor);
 		expect(
-			await sql`select calls,unpriced,micro_usd::int as cost from offer_preparations where lead_id=${result.id} and success and calls>0`,
-		).toEqual([{ calls: 4, unpriced: 0, cost: 830 }]);
+			await sql`select calls,unpriced,embedding_reuses,micro_usd::int as cost from offer_preparations where lead_id=${result.id} and success and calls>0 order by calls desc`,
+		).toEqual([
+			{ calls: 4, unpriced: 0, embedding_reuses: 0, cost: 830 },
+			{ calls: 3, unpriced: 0, embedding_reuses: 1, cost: 780 },
+		]);
 	} finally {
 		vi.unstubAllEnvs();
 		vi.unstubAllGlobals();
@@ -115,9 +119,10 @@ test("koszt na unikalny lead obejmuje ponowienia i wymaga kompletnych danych", a
 			perLead: 0.00025,
 			p95: 30,
 		});
-		await tx`update offer_preparations set unpriced=1 where not success`;
+		await tx`update offer_preparations set embedding_reuses=4,unpriced=1 where not success`;
 		expect(await preparationMetrics(tx)).toMatchObject({
 			unpriced: 1,
+			reused: 4,
 			perLead: null,
 		});
 	});

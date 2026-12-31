@@ -18,6 +18,8 @@ Proportio Studio pomaga zespołowi meblarskiemu obsługiwać zapytania o meble n
 [Przewodnik operatora](docs/obsluga.md) · [Harmonogram i diagnostyka](docs/symulacja.md) · [API](docs/api.md) · [Kryteria odbioru](docs/odbior.md)
 Administrator może sprawdzić [czas i szacunkowy koszt przygotowania ofert](docs/utrzymanie.md#koszt-przygotowania-oferty). Pulpit pokazuje medianę i p95 opóźnienia startu oraz czasu wykonania symulacji. Polecenie `npm run benchmark` uruchamia trzy przebiegi offline na osobnej bazie testowej. [Wymagania i interpretacja wyników](docs/symulacja.md#pomiary).
 
+[Cykliczne kopie PostgreSQL i materiałów](docs/kopie.md) wymagają konfiguracji na docelowym serwerze. Instalacja aplikacji nie włącza harmonogramu.
+
 ## Lokalny start od zera
 
 Potrzebujesz Node.js w wersji wskazanej w [.nvmrc](.nvmrc), npm oraz Dockera z Compose v2. Z katalogu repozytorium wykonaj poniższe polecenia. Pomiń `env:init`, jeśli masz już skonfigurowany plik `.env`. Generator nie nadpisuje istniejących danych.
@@ -59,7 +61,7 @@ Odbiornik czyta nowe wiadomości z pierwszą kartą. Nie pobiera historii ani p�
 
 ## Przygotowanie oferty
 
-Po aktualizacji kodu zatrzymaj panel i workera. Przy działających usługach PostgreSQL i Redis wykonaj `npm ci` oraz `npm run db:migrate`, a następnie uruchom ponownie oba procesy. Zastosuj też [migrację raportu AI](drizzle/0010_offer_preparations.sql) i [indeks historii zdjęć](drizzle/0011_photo_usage_group_time.sql).
+Po aktualizacji kodu zatrzymaj panel i workera. Przy działających usługach PostgreSQL i Redis wykonaj `npm ci` oraz `npm run db:migrate`, a następnie uruchom ponownie oba procesy. Zastosuj wszystkie migracje, w tym [licznik ponownych użyć wektorów](drizzle/0012_embedding_reuses.sql).
 
 1. W `/portfolio` dodaj realizację. Wgraj zdjęcie JPG, PNG lub WebP do 10 MiB i 40 megapikseli. Wpisz widoczne cechy, np. „zaoblenia, skosy”. Zezwól na publikację tylko dla projektów z odpowiednią zgodą.
 2. W `/leads` otwórz zapytanie do oceny. Jeśli brakuje wyceny klienta, uzupełnij jej granice w PLN. Istniejącej wyceny nie można zastąpić przez ponowne generowanie.
@@ -85,6 +87,8 @@ Użyj wydzielonej bazy i Redisa z danymi syntetycznymi. Zatrzymaj workera oraz w
 | `npm run check` | Biome, testy jednostkowe, produkcyjna kompilacja Next.js oraz kontrola typów obu procesów |
 | `npm run test:integration` | Po migracjach sprawdza m.in. role, Redis, izolację kont, pomiary AI i SQL. Wymaga uprawnień do tworzenia baz testowych i instalacji rozszerzeń. |
 | `npm run benchmark -- --sql` | [Porównanie zapytania o zdjęcia przed i po dodaniu indeksu](docs/sql-pomiary.md) |
+| `npm run benchmark:vectors` | [Pomiar ponownego użycia wektorów](docs/utrzymanie.md#ponowne-użycie-wektorów) z atrapą API przy równoległości 1, 6 i 24 |
+| `npm run test:backup` | [Test kopii cyklicznych](docs/kopie.md) w osobnym projekcie Compose, wymaga Pythona 3.11+ i lokalnego obrazu pgvector |
 | `npm run test:restore` | [Odtworzenie syntetycznej kopii PostgreSQL i materiałów](docs/odtwarzanie.md) w lokalnym Compose |
 | `npm run test:e2e` | Działający panel z tą samą bazą, Chromium oraz zmienne `E2E_EMAIL` i `E2E_PASSWORD` testowego administratora |
 | `npm run test:camofox` | Osobny test kontraktu w Dockerze z lokalną stroną i tymczasowym kluczem. [Wymagania i wariant VFS](docs/symulacja.md) |

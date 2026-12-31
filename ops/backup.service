@@ -1,0 +1,16 @@
+[Unit]
+Description=Kopia PostgreSQL i materiałów Proportio Studio
+After=docker.service
+RequiresMountsFor=/var/backups/proportio
+
+[Service]
+Type=oneshot
+User=proportio
+SupplementaryGroups=docker
+WorkingDirectory=/srv/proportio
+Environment=BACKUP_DIR=/var/backups/proportio
+ExecStart=/usr/bin/python3 scripts/backup.py
+UMask=0077
+TimeoutStartSec=1h
+NoNewPrivileges=true
+PrivateTmp=true

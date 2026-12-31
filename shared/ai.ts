@@ -1,3 +1,4 @@
+import { cachedEmbedding } from "./embedding-cache";
 import { countRequest } from "./model-usage";
 import { z } from "zod";
 export function offlineMode() {
@@ -32,17 +33,22 @@ async function request(
 }
 
 export async function embed(text: string): Promise<number[]> {
-	const data = await request("embeddings", {
+	if (offlineMode()) throw new Error("MODEL_DISABLED");
+	const input = {
 		model: process.env.EMBEDDING_MODEL || "text-embedding-3-small",
 		dimensions: 1536,
 		input: text,
+	};
+	return cachedEmbedding(input, async () => {
+		const data = await request("embeddings", input);
+		const result = z
+			.array(z.number())
+			.length(1536)
+			.refine((vector) => vector.some((value) => value !== 0))
+			.safeParse(data?.data?.[0]?.embedding);
+		if (!result.success) throw new Error("MODEL_INVALID_RESPONSE");
+		return result.data;
 	});
-	const result = z
-		.array(z.number())
-		.length(1536)
-		.safeParse(data?.data?.[0]?.embedding);
-	if (!result.success) throw new Error("MODEL_INVALID_RESPONSE");
-	return result.data;
 }
 
 export async function jsonModel(

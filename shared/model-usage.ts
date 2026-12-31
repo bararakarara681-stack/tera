@@ -17,6 +17,7 @@ export function modelRates(raw: string | undefined) {
 
 export type ModelUsage = {
 	calls: number;
+	reused: number;
 	input: number;
 	output: number;
 	unpriced: number;
@@ -31,7 +32,14 @@ export async function measureModels<T>(
 	run: () => Promise<T>,
 	save: (usage: ModelUsage) => void,
 ) {
-	const usage = { calls: 0, input: 0, output: 0, unpriced: 0, microUsd: 0 };
+	const usage = {
+		calls: 0,
+		reused: 0,
+		input: 0,
+		output: 0,
+		unpriced: 0,
+		microUsd: 0,
+	};
 	const prices = modelRates(process.env.AI_RATES_USD_PER_MILLION);
 	try {
 		return await current.run({ usage, prices }, run);
@@ -64,4 +72,9 @@ export function countRequest(model: string, embedding: boolean) {
 		usage.microUsd += input * rate.input + output * rate.output;
 		usage.unpriced--;
 	};
+}
+
+export function recordReuse() {
+	const context = current.getStore();
+	if (context) context.usage.reused++;
 }

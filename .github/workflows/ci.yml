@@ -6,8 +6,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -24,7 +24,9 @@ jobs:
           jq -e '.numPassedTests > 0' "$RUNNER_TEMP/integration.json"
           npm run benchmark
           npm run benchmark -- --sql
+          npm run benchmark:vectors
           npm run test:restore
+          npm run test:backup
       - run: |
           npx playwright install --with-deps chromium
           export E2E_EMAIL=ci@example.test

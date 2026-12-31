@@ -32,6 +32,7 @@ export default async function PreparationReport() {
 						Wywołania AI {stats.calls} · leady z ofertą przygotowaną przez AI{" "}
 						{stats.prepared}
 					</p>
+					<p>Ponowne użycia wektorów · {stats.reused}</p>
 					{stats.unpriced > 0 ? (
 						<p>
 							Brakuje stawek lub danych o tokenach dla {stats.unpriced} wywołań.

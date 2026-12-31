@@ -10,3 +10,4 @@ Skrót rozdziału 2 specyfikacji technicznej v1.0. Numery 01–06 pochodzą ze s
 | ADR-04 | Osobny wybór nadawcy komentarza i DM | Uprawnienia strony i handlowca różnią się. Weryfikuj nadawcę dla każdej czynności i zapisuj, który profil jej dokonał. |
 | ADR-05 | Start w trybie nadzorowanym z globalnym wyłącznikiem | Przed rozważeniem pełnej automatyzacji wymagane są ocena 15–20 nadzorowanych zleceń, brak wycieków i błędów kwot, co najmniej 95% poprawnych oznaczeń ze zdjęciem oraz test wyłącznika i alertów. |
 | ADR-06 | Meta Graph API dla ruchu przychodzącego na własnej stronie | Integracja jest przewidziana na późniejszy etap. Pierwszy etap przyjmowania leadów nie zależy od Graph API. |
+| [ADR-07](07-pamiec-wektorow.md) | Pamięć wektorów w procesie | Powtarzające się żądania współdzielą wynik dla tej samej treści i wersji modelu. |

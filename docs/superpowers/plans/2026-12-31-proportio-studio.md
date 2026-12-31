@@ -144,6 +144,7 @@ Przy zakładaniu zadań prowadź każdy punkt numerowany jako osobne [zgłoszeni
 
 - [ ] W `worker/ops/metrics.ts` i `scripts/benchmark.ts` mierz czasy przyjęcia, oczekiwania, przygotowania i wykonania osobno. Oddziel czas decyzji człowieka i zaplanowane opóźnienie. Zapisuj p50 i p95, odsetek błędów, liczbę wywołań modeli oraz koszt na przygotowany lead, bez jego treści.
 - [x] Przygotuj `npm run benchmark` z powtarzalnym zbiorem syntetycznym i stałym zegarem. Proponowany start to 100 różnych alertów, ich powtórna dostawa i katalog 1000 zdjęć testowych. Oczekuj 100 leadów, zera zduplikowanych efektów i zera wycieków. Przeprowadź trzy przebiegi na tej samej konfiguracji.
+- [x] Sprawdzić [ponowne użycie wektorów](../../utrzymanie.md#ponowne-użycie-wektorów) w osobnych procesach przy trzech poziomach równoległości.
 - [ ] Porównaj plany zapytań `EXPLAIN (ANALYZE, BUFFERS)` na bazie testowej. Zmieniaj pojedynczo indeksy, liczbę równoległych zadań i ponowne użycie wektorów według skrótu danych oraz wersji modelu. Po każdej zmianie powtórz test. Sprawdź obciążenie pamięci także przy równoczesnym starcie profili.
 - [ ] Na odłożonym zbiorze ocenionym przez operatora porównaj jakość dopasowania, odsetek ręcznych korekt i fałszywych duplikatów. Nie obniżaj progów bezpieczeństwa dla lepszych czasów. Zapisz konfigurację, pomiary przed i po oraz zaakceptowany budżet czasu i kosztu w raporcie odbioru.
 
@@ -151,7 +152,7 @@ Przy zakładaniu zadań prowadź każdy punkt numerowany jako osobne [zgłoszeni
 
 - [x] Przećwiczyć [odtworzenie na danych syntetycznych](../../odtwarzanie.md) z katalogiem tymczasowym na materiały.
 
-- [ ] W `.github/workflows/ci.yml` połącz `npm run check`, migrację czystej bazy, testy integracji z PostgreSQL i Redis, E2E z atrapami oraz budowę wersjonowanych obrazów. Sprawdź, czy każdy wymagany zestaw uruchomił co najmniej jeden test.
+- [x] W `.github/workflows/ci.yml` połącz `npm run check`, migrację czystej bazy, testy integracji z PostgreSQL i Redis, E2E z atrapami oraz budowę wersjonowanych obrazów. Sprawdź, czy każdy wymagany zestaw uruchomił co najmniej jeden test.
 - [ ] Odtwórz kopię PostgreSQL i wolumenu materiałów w izolacji. Potwierdź liczbę rekordów, skróty plików, działanie logowania i blokadę wysyłki. Zmierz czas odtworzenia i określ z administratorem dopuszczalną utratę danych.
 - [ ] Na środowisku przedprodukcyjnym zatrzymaj przekazywanie zadań, wykonaj kopię, zastosuj migracje, uruchom nowe obrazy, sprawdź gotowość i jeden przebieg syntetyczny. Zasymuluj awarię. Wróć do poprzedniego zgodnego obrazu przy włączonym wyłączniku.
 - [ ] Rozlicz zadania rozpoczęte przed awarią. Zweryfikuj stan zewnętrzny przed wznowieniem. Odtwarzanie bazy z kopii wymaga uzgodnienia utraty nowszych zapisów oraz ponownej kontroli efektów. Przećwicz tę procedurę przed użyciem danych rzeczywistych.

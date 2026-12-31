@@ -4,13 +4,15 @@
 
 ## Zweryfikowany zakres
 
-Po dodaniu pomiarów etapu 5 lokalnie przeszły 74 testy na danych syntetycznych. Kompilacja Next.js, kontrola typów i lint zakończyły się powodzeniem.
+Po dodaniu pomiarów etapu 5 lokalnie przeszło 81 testów na danych syntetycznych. Kompilacja Next.js, kontrola typów i lint zakończyły się powodzeniem.
 
 | Zestaw | Wynik | Przykład kontroli |
 | --- | ---: | --- |
-| `npm test` | 48 | [Wywołania modeli i błędy równoległych operacji](../tests/ai.test.ts) |
+| `npm test` | 55 | [Wywołania modeli i błędy równoległych operacji](../tests/ai.test.ts) |
 | `npm run test:integration` | 18 | [Rozliczenie ponowień i niepełnych pomiarów](../tests/integration/preparation.test.ts) |
 | `npm run test:e2e` | 8 | [Ograniczenia raportu AI dla operatora](../tests/e2e/operator.spec.ts) |
+
+W [teście pamięci wektorów](utrzymanie.md#ponowne-użycie-wektorów) przy 600 operacjach dla 60 różnych tekstów liczba wywołań atrapy spadła z 600 do 60. Wynik odpowiada powtarzalności testowych danych.
 
 W [porównaniu SQL](sql-pomiary.md) indeks zachował zestaw 990 zdjęć. W jednej z lokalnych [prób odtworzenia](odtwarzanie.md) przywrócenie bazy i materiałów zajęło 1050 ms. Zweryfikowano sesję NextAuth, sumy kontrolne plików i zatrzymanie planisty.
 

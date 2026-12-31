@@ -87,6 +87,16 @@ Tabela `offer_preparations` zawiera identyfikator leada, czas ukończenia i trwa
 ## Próby przed wydaniem
 
 - [Pomiar zapytania do historii zdjęć](sql-pomiary.md) opisuje wpływ indeksu na plan i czas odczytu.
+- [Cykliczne kopie](kopie.md) opisują przygotowanie prywatnego katalogu, usługę systemd i test odrzucenia uszkodzonych danych.
 - [Odtworzenie danych i wycofanie wydania](odtwarzanie.md) opisuje izolowaną próbę odtworzenia PostgreSQL i materiałów oraz kroki wymagające środowiska przedprodukcyjnego.
 
 W [CI](../.github/workflows/ci.yml) raporty JSON z Vitest i Playwright muszą wykazać przynajmniej jeden zaliczony test jednostkowy, integracyjny i przeglądarkowy w każdym z odpowiednich zestawów. Raporty trafiają do tymczasowego katalogu runnera. Po testach CI buduje obrazy `tera-web` i `tera-worker`, oznacza je identyfikatorem `GITHUB_SHA` i sprawdza ich obecność. Obrazy pozostają lokalne dla zadania CI. Wdrożenie i trwałe przechowywanie wersji wymagają oddzielnej konfiguracji.
+
+## Ponowne użycie wektorów
+
+Po migracji [0012](../drizzle/0012_embedding_reuses.sql) administrator widzi na pulpicie liczbę ponownych użyć wektorów podczas generowania szkiców w ostatnich 168 godzinach. Wcześniejsze próby mają licznik równy zero. Uwzględniamy trafienia w pamięci i wykorzystanie wyników trwających żądań. Do wywołań AI i kosztu liczymy tylko żądania faktycznie zainicjowane przez daną próbę.
+
+- `EMBEDDING_CACHE_TTL_SECONDS` przyjmuje całkowitą liczbę sekund od 0 do 86400. Domyślna wartość to 900. Wartość 0 wyłącza przechowywanie i współdzielenie wyników.
+- `EMBEDDING_CACHE_VERSION` pozwala rozdzielić wersje modelu o tej samej nazwie. Zwiększ ją przy zmianie wersji pod dotychczasowym aliasem. Zrestartuj procesy po zmianie konfiguracji. Przy zmianie modelu ponownie zindeksuj portfolio. Klucz w pamięci nie aktualizuje wektorów utrwalonych w PostgreSQL.
+
+[ADR-07](adr/07-pamiec-wektorow.md) opisuje zasady przechowywania. Polecenie `npm run benchmark:vectors` porównuje tryb wyłączony i włączony z atrapą API. Każdy wariant działa w osobnym procesie. Przy równoległości 1, 6 i 24 test wymaga poprawnych wyników dla wszystkich 600 żądań i dokładnie 60 wywołań w trybie włączonym, bo każdy z 60 tekstów występuje 10 razy. Czas i największa zaobserwowana po partii wielkość sterty są informacyjne. Test nie mierzy ruchu produkcyjnego ani pamięci procesów przeglądarek.

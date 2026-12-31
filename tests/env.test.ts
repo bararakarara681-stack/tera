@@ -26,3 +26,10 @@ test("odrzuca nieprawidłowy cennik bez ujawniania wartości", () => {
 		}),
 	).toThrow(/^Invalid configuration: AI_RATES_USD_PER_MILLION$/);
 });
+test("odrzuca ujemne, ułamkowe i zbyt długie czasy pamięci wektorów", () => {
+	for (const value of ["-1", "1.5", "86401", "private"]) {
+		expect(() =>
+			loadEnv("worker", { ...base, EMBEDDING_CACHE_TTL_SECONDS: value }),
+		).toThrow(/^Invalid configuration: EMBEDDING_CACHE_TTL_SECONDS$/);
+	}
+});

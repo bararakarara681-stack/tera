@@ -59,7 +59,7 @@ test("izoluje koszty równoległych przygotowań i ignoruje treść modelu", asy
 			.mockResolvedValueOnce(
 				Response.json({
 					usage: { prompt_tokens: 50 },
-					data: [{ embedding: Array(1536).fill(0) }],
+					data: [{ embedding: Array(1536).fill(1) }],
 				}),
 			),
 	);
@@ -76,8 +76,15 @@ test("izoluje koszty równoległych przygotowań i ignoruje treść modelu", asy
 	]);
 	expect(stats).toEqual(
 		expect.arrayContaining([
-			{ calls: 1, input: 100, output: 10, unpriced: 0, microUsd: 260 },
-			{ calls: 1, input: 50, output: 0, unpriced: 0, microUsd: 10 },
+			{
+				calls: 1,
+				input: 100,
+				output: 10,
+				reused: 0,
+				unpriced: 0,
+				microUsd: 260,
+			},
+			{ calls: 1, input: 50, output: 0, reused: 0, unpriced: 0, microUsd: 10 },
 		]),
 	);
 });
@@ -103,6 +110,7 @@ test("awaria i odpowiedź bez danych o tokenach nie dają pozornej zerowej ceny"
 		calls: 2,
 		input: 0,
 		output: 0,
+		reused: 0,
 		unpriced: 2,
 		microUsd: 0,
 	});
@@ -136,6 +144,7 @@ test("przed zapisem rozlicza wolniejsze wektory nawet po awarii jednego żądani
 		calls: 3,
 		input: 200,
 		output: 0,
+		reused: 0,
 		unpriced: 1,
 		microUsd: 200,
 	});
