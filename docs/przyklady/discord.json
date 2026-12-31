@@ -1,0 +1,99 @@
+[
+  {
+    "case": "pakiet",
+    "message": {
+      "content": "https://facebook.com/groups/101/posts/202/?ref=test",
+      "embeds": [
+        {
+          "title": "Pewny lead: Szafa pod skosem i zabudowa holu",
+          "description": "Potrzebne zaokrąglone krawędzie. Post wklejony dwukrotnie w grupie (10:09 i 10:15).",
+          "fields": [
+            {
+              "name": "Rodzaj mebli",
+              "value": "Pakiet kilku pomieszczeń"
+            },
+            {
+              "name": "Podsumowanie zlecenia",
+              "value": "Wymagane zaoblenia. Brak wymiarów."
+            },
+            {
+              "name": "Data posta",
+              "value": "12.01.2026, 10:15"
+            },
+            {
+              "name": "Sugerowana wycena dla klienta:",
+              "value": "12 000–24 000 zł"
+            },
+            {
+              "name": "Koszt produkcji (szacunek)",
+              "value": "7 800—11 600 zł (pewność: niska)"
+            },
+            {
+              "name": "Odległość",
+              "value": "85 km od Radomska"
+            },
+            {
+              "name": "Lokalizacja",
+              "value": "Miasto Testowe"
+            },
+            {
+              "name": "Komentarze",
+              "value": "3"
+            },
+            {
+              "name": "Grupa",
+              "value": "Grupa testowa"
+            },
+            {
+              "name": "Składniki kosztu",
+              "value": "Szafa: 4 300–6 100 zł; hol: 3 000–5 000 zł; transport: ok. 500 zł."
+            },
+            {
+              "name": "Dodatkowe pole",
+              "value": "Tylko do użytku wewnętrznego"
+            }
+          ]
+        }
+      ],
+      "id": "401",
+      "channelId": "100"
+    },
+    "expected": {
+      "leadTier": "Pewny lead",
+      "jobTitle": "Szafa pod skosem i zabudowa holu",
+      "canonicalPostUrl": "https://www.facebook.com/groups/101/permalink/202/",
+      "jobDescriptionClean": "Potrzebne zaokrąglone krawędzie.",
+      "duplicateWarning": true,
+      "productionCostMin": 7800,
+      "productionCostMax": 11600,
+      "productionConfidence": "niska",
+      "estimatedPriceMin": 12000,
+      "estimatedPriceMax": 24000,
+      "priceSpreadRatio": 2,
+      "postPublishedAt": "2026-01-12T09:15:00Z",
+      "distanceKm": 85,
+      "distanceOrigin": "Radomsko",
+      "initialCommentsCount": 3
+    }
+  },
+  {
+    "case": "powtorzony-prefiks",
+    "message": {
+      "content": "https://facebook.com/groups/101/permalink/303/",
+      "embeds": [
+        {
+          "title": "Potencjalny lead: Potencjalny lead (niepewne): moduły DIY do szafy przesuwnej ok. 4 m — przykład testowy",
+          "description": "Opis syntetyczny.",
+          "fields": []
+        }
+      ],
+      "id": "402",
+      "channelId": "100"
+    },
+    "expected": {
+      "leadTier": "Potencjalny lead",
+      "jobTitle": "moduły DIY do szafy przesuwnej ok. 4 m — przykład testowy",
+      "canonicalPostUrl": "https://www.facebook.com/groups/101/permalink/303/"
+    }
+  }
+]
