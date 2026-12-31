@@ -7,7 +7,7 @@ const base = {
 test("rejects missing database and redacts invalid secrets", () => {
 	expect(() =>
 		loadEnv("web", { ...base, DATABASE_URL: "private-data" }),
-	).toThrow(/^Invalid configuration: DATABASE_URL, AUTH_SECRET$/);
+	).toThrow(/^Invalid configuration: DATABASE_URL, AUTH_SECRET, AUTH_URL$/);
 	expect(() => loadEnv("worker", { REDIS_URL: base.REDIS_URL })).toThrow(
 		/DATABASE_URL/,
 	);

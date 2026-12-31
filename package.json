@@ -13,7 +13,7 @@
 		"admin:create": "node --env-file-if-exists=.env --import tsx scripts/create-admin.ts",
 		"test": "vitest run --exclude \"tests/integration/**\" --exclude \"tests/e2e/**\"",
 		"test:integration": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run tests/integration",
-		"test:e2e": "playwright test",
+		"test:e2e": "node --env-file-if-exists=.env node_modules/@playwright/test/cli.js test",
 		"build": "next build --webpack && tsc --noEmit",
 		"start": "next start",
 		"check": "biome lint src worker shared scripts tests && npm test && npm run build",

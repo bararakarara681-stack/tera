@@ -22,7 +22,10 @@ const worker = base
 				message: "Missing token",
 			});
 	});
-const web = base.extend({ AUTH_SECRET: z.string().min(32) });
+const web = base.extend({
+	AUTH_SECRET: z.string().min(32),
+	AUTH_URL: z.url({ protocol: /^https?$/ }),
+});
 type Source = Record<string, string | undefined>;
 export function loadEnv(
 	name: "worker",
