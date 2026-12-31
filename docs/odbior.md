@@ -2,7 +2,7 @@
 
 [Dokumentacja](README.md) / [Szczegółowy plan realizacji](superpowers/plans/2026-12-31-proportio-studio.md)
 
-Etap 1 przeszedł lokalne testy automatyczne z syntetycznymi zdarzeniami. Do pełnego odbioru pozostała weryfikacja rzeczywistego zdarzenia Discord Gateway. Pozostałe etapy wymagają implementacji.
+Etapy 1 i 2 przeszły lokalne testy z syntetycznymi zdarzeniami, PostgreSQL, Redis i atrapami modeli. Do pełnego odbioru pozostała weryfikacja rzeczywistego zdarzenia Discord Gateway i odpowiedzi skonfigurowanych modeli. Pozostałe etapy wymagają implementacji.
 
 ## Co pokazać po każdym etapie
 

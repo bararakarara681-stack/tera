@@ -90,24 +90,26 @@ Przy zakładaniu zadań prowadź każdy punkt numerowany jako osobne [zgłoszeni
 
 ### 05. Ochrona finansów i modele
 
-- [ ] W `tests/financial-firewall.test.ts` wstaw syntetyczny koszt do opisu i edycji DM. Sprawdź `expect(modelCalls).toHaveLength(0)` dla nieoczyszczonego wejścia i `expect(sendCalls).toHaveLength(0)` dla zakazanego wyjścia. Sprawdź też brak oraz powielenie tokenu.
-- [ ] W `shared/security/financial-firewall.ts` zdefiniuj `buildClientSafeContext(lead: Lead): ClientSafeLeadContext` i `validateAndResolve(draft: Draft, lead: Lead, settings: Settings): ValidationResult`. Przy niebezpiecznym kontekście przerwij generowanie kontrolowanym błędem. Weryfikuj wartość oferty z granicami przed podstawieniem. Egzekwuj limit DM także po podmianie.
-- [ ] W `worker/ai/scope-extractor.ts` wprowadź `extractScope(context: ClientSafeLeadContext): Promise<Scope>` i w `worker/ai/generator.ts` funkcję `generateDraft(input: DraftInput): Promise<Draft>`. Ogranicz pola modelu, sprawdzaj JSON przez Zod i wdroż [reguły trzech szkiców](../../oferta.md).
-- [ ] Uruchom `npm test -- financial-firewall`. Dla poprawnego przypadku sprawdź dokładny przedział wyceny z przykładu, długości 500 i 501 znaków oraz brak danych wewnętrznych w logach. Przetestuj także błędny JSON i polecenie osadzone w opisie klienta.
+- [x] W `tests/financial-firewall.test.ts` wstaw syntetyczny koszt do opisu i edycji DM. Sprawdź `expect(modelCalls).toHaveLength(0)` dla nieoczyszczonego wejścia i `expect(sendCalls).toHaveLength(0)` dla zakazanego wyjścia. Sprawdź też brak oraz powielenie tokenu.
+- [x] W `shared/security/financial-firewall.ts` zdefiniuj `buildClientSafeContext(lead: Lead): ClientSafeLeadContext` i `validateAndResolve(draft: Draft, lead: Lead, settings: Settings): ValidationResult`. Przy niebezpiecznym kontekście przerwij generowanie kontrolowanym błędem. Weryfikuj wartość oferty z granicami przed podstawieniem. Egzekwuj limit DM także po podmianie.
+- [x] W `worker/ai/scope-extractor.ts` wprowadź `extractScope(context: ClientSafeLeadContext): Promise<Scope>` i w `worker/ai/generator.ts` funkcję `generateDraft(input: DraftInput): Promise<Draft>`. Ogranicz pola modelu, sprawdzaj JSON przez Zod i wdroż [reguły trzech szkiców](../../oferta.md).
+- [x] Uruchom `npm test -- financial-firewall`. Dla poprawnego przypadku sprawdź dokładny przedział wyceny z przykładu, długości 500 i 501 znaków oraz brak danych wewnętrznych w logach. Przetestuj także błędny JSON i polecenie osadzone w opisie klienta.
 
 ### 06. Portfolio i dopasowanie
 
-- [ ] W `tests/photo-matcher.test.ts` przygotuj niezgodne zdjęcie z najwyższym podobieństwem i dwa zgodne z różnych projektów. Sprawdź `expect(new Set(matches.map(m => m.projectId)).size).toBe(2)` oraz unikalność zdjęć i zgodność cech.
-- [ ] W `src/app/portfolio/page.tsx` i trasach `src/app/api/projects/` oraz `src/app/api/photos/` wdroż przesyłanie, kontrolę typu i rozmiaru, zgody, tagi oraz ponowną indeksację. W `worker/portfolio/index-photo.ts` przygotuj `indexPhoto(photoId: string): Promise<void>`. Po powtórzeniu tego samego pliku ma pozostać jeden rekord bez EXIF.
-- [ ] W `worker/ai/photo-matcher.ts` dodaj `matchPhotos(scope: Scope, groupId: string, count: number): Promise<Match[]>`. Najpierw uwzględnij uprawnienia, historię grupy i cechy, potem ocenę trzech najlepszych miniatur. Przed wykorzystaniem sprawdź ponownie zgodę na publikację.
-- [ ] Uruchom `npm test -- photo-matcher` oraz `npm run test:integration -- portfolio`. Sprawdź progi [zestawu odbiorowego](../../odbior.md), wycofanie zgody po wyborze i niedostateczną liczbę zgodnych realizacji.
+- [x] W `tests/photo-matcher.test.ts` przygotuj niezgodne zdjęcie z najwyższym podobieństwem i dwa zgodne z różnych projektów. Sprawdź `expect(new Set(matches.map(m => m.projectId)).size).toBe(2)` oraz unikalność zdjęć i zgodność cech.
+- [x] W `src/app/portfolio/page.tsx` i trasach `src/app/api/projects/` oraz `src/app/api/photos/` wdroż przesyłanie, kontrolę typu i rozmiaru, zgody, tagi oraz ponowną indeksację. W `worker/portfolio/index-photo.ts` przygotuj `indexPhoto(photoId: string): Promise<void>`. Po powtórzeniu tego samego pliku ma pozostać jeden rekord bez EXIF.
+- [x] W `worker/ai/photo-matcher.ts` dodaj `matchPhotos(scope: Scope, groupId: string, count: number): Promise<Match[]>`. Najpierw uwzględnij uprawnienia, historię grupy i cechy, potem ocenę trzech najlepszych miniatur. Przed wykorzystaniem sprawdź ponownie zgodę na publikację.
+- [x] Uruchom `npm test -- photo-matcher` oraz `npm run test:integration`. Sprawdź progi [zestawu odbiorowego](../../odbior.md), wycofanie zgody po wyborze i niedostateczną liczbę zgodnych realizacji.
 
 ### 07. Akceptacja w panelu
 
-- [ ] W `tests/e2e/approval.spec.ts` otwórz jedną ofertę w dwóch sesjach. Zmień zdjęcie w pierwszej. Dla akceptacji starej wersji sprawdź `expect(response.status()).toBe(409)` i brak nowych zadań.
-- [ ] Dodaj numer wersji w `drizzle/0002_offer_revision.sql`. W `shared/leads/approval.ts` zaimplementuj `approve(leadId: string, revision: number, actor: PanelUser): Promise<ApprovalResult>`. W jednej transakcji sprawdź wersję i stan, zwaliduj materiały oraz zapisz zadania do wykonania. Trwały rekord zadania umożliwi odzyskanie pracy po awarii Redis.
-- [ ] Zaimplementuj trasy akceptacji, pomijania, regeneracji i edycji w `src/app/api/leads/[id]/` i `src/app/api/tasks/[id]/` według [API](../../api.md). Pokaż różnice po konflikcie i blokuj edycję rozpoczętego zadania.
-- [ ] Uruchom `npm run test:e2e -- approval`. Oczekuj jednego kompletu zadań po dwóch kliknięciach, żadnej publikacji w trybie testowym i ponownej walidacji ręcznej zmiany.
+- [x] W `tests/e2e/approval.spec.ts` otwórz jedną ofertę w dwóch sesjach. Zmień treść DM w drugiej. W teście integracyjnym sprawdź także zmianę zdjęcia. Dla akceptacji starej wersji sprawdź `expect(response.status()).toBe(409)` i brak nowych zadań.
+- [x] Dodaj numer wersji w `drizzle/0003_offers.sql`. W `shared/leads/approval.ts` zaimplementuj `approve(leadId: string, revision: number, actor: PanelUser): Promise<ApprovalResult>`. W jednej transakcji sprawdź wersję i stan, zwaliduj materiały oraz zapisz zadania do wykonania. Trwały rekord zadania umożliwi odzyskanie pracy po awarii Redis.
+- [x] Zaimplementuj trasy akceptacji, pomijania, regeneracji i edycji w `src/app/api/leads/[id]/` i `src/app/api/tasks/[id]/` według [API](../../api.md). Pokaż różnice po konflikcie i blokuj edycję rozpoczętego zadania.
+- [x] Uruchom `npm run test:e2e`. Oczekuj jednego kompletu zadań po dwóch kliknięciach, żadnej publikacji w trybie testowym i ponownej walidacji ręcznej zmiany.
+
+- [ ] Po skonfigurowaniu klucza i uzyskaniu zgody na przetwarzanie sprawdź generowanie, analizę i wektory u dostawcy na materiale testowym. Zweryfikuj koszty, opóźnienie i jakość doboru zdjęć.
 
 ## Etap 3. Bezpieczne wykonanie i konto firmowe
 

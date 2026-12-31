@@ -37,13 +37,21 @@ Wszystkie ścieżki w tabeli mają przedrostek `/api`. `[id]` oznacza identyfika
 | `POST /system/kill-switch` | Wstrzymanie lub wznowienie przekazywania zadań do wykonania. |
 | `GET /artifacts/[...path]` | Autoryzowany odczyt dowodów i śladów wykonania w dozwolonych katalogach. |
 
-## Proponowany kontrakt akceptacji
+## Oferty i portfolio w etapie 2
+
+- `GET /api/projects` zwraca projekty ze zdjęciami, a `PATCH /api/projects/[id]` przyjmuje `{"approvedForSharing":true}`. Zdjęcia pobieraj przez chronione `GET /api/photos/[id]`. Upload przyjmuje jedno pole `file` na żądanie. Edycja tagów używa klucza `detectedFeatures`.
+- `GET /api/leads/[id]/offer` zwraca wersję, tryb, status, cenę, zakres i zadania z polem `text` (szkic) i `resolvedText` (podgląd).
+- `POST /api/leads/[id]/regenerate` przyjmuje `revision` i opcjonalnie parę `estimatedPriceMin`, `estimatedPriceMax` wyłącznie do uzupełnienia brakującej wyceny. Bez wyceny nie powstaje DM.
+- `PATCH /api/tasks/[id]` przyjmuje `revision` oraz `text` lub `photoId`. Zmiana zdjęcia wymaga ponownego sprawdzenia zgodności treści. Nieaktualna wersja zwraca konflikt.
+- Zatwierdzenie zapisuje zadania w PostgreSQL. Przekazywanie do BullMQ i zewnętrzne wykonanie dotyczą kolejnego etapu.
+
+## Kontrakt akceptacji
 
 Problemem są dwie jednoczesne sesje operatora. Pierwsza wyświetla szkic, a druga zmienia cenę lub zdjęcie. **Akceptacja musi dotyczyć dokładnie tego, co operator widział.**
 
 1. `GET /api/leads/[id]` zwraca numer wersji oferty. Każda zmiana materiałów zwiększa wersję i unieważnia wcześniejszą akceptację.
 2. `POST /api/leads/[id]/approve` otrzymuje `{"revision": 3}`. Serwer atomowo sprawdza rolę, stan, wersję, walidatory i wyłącznik.
-3. Poprawna operacja zwraca `202` oraz identyfikator leada i `QUEUED`. Powtórzenie nie tworzy drugiego zestawu zadań. Przy konflikcie `409` panel ponownie pobiera szczegóły i pokazuje zmiany.
+3. Poprawna operacja zwraca `202` oraz stan `QUEUED`. Powtórzenie nie tworzy drugiego zestawu zadań. Przy konflikcie `409` panel ponownie pobiera szczegóły i pokazuje zmiany.
 4. Brak sesji zwraca `401`, brak uprawnień `403`, błąd danych `422` z kodem i nazwą pola, bez treści wrażliwej. Przy aktywnym wyłączniku pozostaw ofertę do oceny.
 
-Wersjonowanie i kody odpowiedzi są propozycją implementacyjną. Ich przyjęcie wymaga uwzględnienia wersji w migracji, [planie prac](superpowers/plans/2026-12-31-proportio-studio.md) i testach współbieżności.
+Odpowiedź po akceptacji zawiera nową wersję i stan oferty. Test współbieżności obejmuje dwa otwarte widoki tej samej oferty.

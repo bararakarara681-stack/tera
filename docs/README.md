@@ -2,7 +2,7 @@
 
 **Jak przejść od posta w grupie do sprawdzonej oferty?** System zbiera zapytania z Discorda, wykrywa powtórzenia i przygotowuje treść oraz zdjęcia realizacji. Operator widzi, z czego wynika propozycja, i decyduje, czy można ją wysłać. Koszty produkcji pozostają w studiu.
 
-> **Status** — etap 1 działa lokalnie. [Uruchomienie i testy](../README.md) obejmują panel i przetwarzanie syntetycznych alertów. Odbiór z rzeczywistego kanału Discord wymaga potwierdzenia. Pozostałe etapy opisują projekt docelowy.
+> **Status** — etapy 1 i 2 działają lokalnie. [Uruchomienie i testy](../README.md) obejmują panel, przetwarzanie syntetycznych alertów, portfolio i akceptację wersjonowanych ofert. Rzeczywiste integracje z Discordem i OpenAI wymagają potwierdzenia. Pozostałe etapy opisują projekt docelowy.
 
 ## Od czego zacząć
 
